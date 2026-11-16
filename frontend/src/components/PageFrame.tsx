@@ -2,6 +2,7 @@ import { useLayoutEffect, type ReactNode } from "react"
 import { useLocation } from "react-router-dom"
 import { TopNav } from "./TopNav"
 import { Footer } from "./Footer"
+import { ReportIssueButton } from "./ReportIssueButton"
 
 interface PageFrameProps {
   children: ReactNode
@@ -35,6 +36,9 @@ export function PageFrame({ children, title, description, actions, className = "
         )}
         {children}
       </main>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+        <ReportIssueButton />
+      </div>
       <Footer />
     </div>
   )

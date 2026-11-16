@@ -1,7 +1,8 @@
 import type { ReactElement } from "react"
 import { useEffect, useState } from "react"
 import { PageFrame } from "./PageFrame"
-import { SITE_DOMAIN, SUPPORT_EMAIL } from "../config/site"
+import { ContactEmails } from "./ContactEmails"
+import { LLMS_EMAIL, SITE_DOMAIN, SUPPORT_EMAIL } from "../config/site"
 import { interpolateContent, useLegalPageContent } from "../data/pageContent"
 
 type LegalDocumentPageProps = {
@@ -67,10 +68,19 @@ export function LegalDocumentPage({ title, documentPath }: LegalDocumentPageProp
                 {interpolateContent(legalPageContent.missingBodyTemplate, { siteDomain: SITE_DOMAIN })}
               </p>
               <p>
-                {interpolateContent(legalPageContent.missingContactTemplate, { supportEmail: SUPPORT_EMAIL })}
+                {interpolateContent(legalPageContent.missingContactTemplate, {
+                  supportEmail: SUPPORT_EMAIL,
+                  llmsEmail: LLMS_EMAIL,
+                })}
               </p>
             </>
           ) : null}
+
+          <section className="mt-10 border-t border-slate-200 pt-6 dark:border-slate-800" aria-labelledby="legal-contact-heading">
+            <h2 id="legal-contact-heading">Contact</h2>
+            <p>Questions about this document? Email us.</p>
+            <ContactEmails className="mt-3" />
+          </section>
         </article>
     </PageFrame>
   )

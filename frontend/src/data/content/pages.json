@@ -19,7 +19,7 @@
     "loadingBody": "Preparing the latest live copy of this document.",
     "missingBadge": "Live document unavailable in this build",
     "missingBodyTemplate": "The current legal document for {siteDomain} is maintained privately for the live deployment and was not bundled into this build.",
-    "missingContactTemplate": "If you need a copy or have questions, contact {supportEmail}."
+    "missingContactTemplate": "If you need a copy or have questions, email {supportEmail} or {llmsEmail}."
   },
   "home": {
     "title": "Sciencebouk",
@@ -131,7 +131,7 @@
       {
         "id": "support",
         "title": "Need help?",
-        "body": "Email {supportEmail}."
+        "body": "Email {supportEmail} for help, or {llmsEmail} for questions about AI and the public data files."
       }
     ],
     "learner": {
@@ -224,7 +224,7 @@
     },
     "support": {
       "title": "Still stuck?",
-      "body": "If a formula feels confusing, a scene breaks, or you want help structuring new content, send a note to {supportEmail}."
+      "body": "If a formula feels confusing, a scene breaks, or you want help structuring new content, email us:"
     }
   },
   "proUpgrade": {

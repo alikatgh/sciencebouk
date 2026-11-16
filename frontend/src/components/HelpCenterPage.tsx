@@ -6,7 +6,8 @@ import { PageFrame } from "./PageFrame"
 import { Button } from "./ui/button"
 import { BILLING_ENABLED, useBillingDisabledCopy } from "../config/billing"
 import { interpolateContent, useHelpCenterContent } from "../data/pageContent"
-import { SUPPORT_EMAIL } from "../config/site"
+import { LLMS_EMAIL, SUPPORT_EMAIL } from "../config/site"
+import { ContactEmails } from "./ContactEmails"
 import { resolveEquationManifest, useEquationManifest } from "../data/equationManifest"
 
 export default function HelpCenterPage(): ReactElement {
@@ -20,12 +21,19 @@ export default function HelpCenterPage(): ReactElement {
   )
   const equationCount = manifest.length
   const renderSupportTemplate = (template: string): ReactElement => {
-    const [before, after = ""] = template.split("{supportEmail}")
+    const emails: Record<string, string> = {
+      supportEmail: SUPPORT_EMAIL,
+      llmsEmail: LLMS_EMAIL,
+    }
+    const linkClass = "font-semibold text-ocean underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean"
+
     return (
       <>
-        {before}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-ocean hover:underline">{SUPPORT_EMAIL}</a>
-        {after}
+        {template.split(/(\{supportEmail\}|\{llmsEmail\})/).map((part, index) => {
+          const email = emails[part.slice(1, -1)]
+          if (!email) return <span key={`${part}-${index}`}>{part}</span>
+          return <a key={`${email}-${index}`} href={`mailto:${email}`} className={linkClass}>{email}</a>
+        })}
       </>
     )
   }
@@ -221,8 +229,9 @@ export default function HelpCenterPage(): ReactElement {
               <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">{helpCenterContent.support.title}</h2>
             </div>
             <p className="mt-2 max-w-2xl text-base leading-7 text-slate-500 dark:text-slate-400">
-              {renderSupportTemplate(helpCenterContent.support.body)}
+              {helpCenterContent.support.body}
             </p>
+            <ContactEmails className="mt-4 max-w-2xl" />
           </section>
     </PageFrame>
   )

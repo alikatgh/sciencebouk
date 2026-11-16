@@ -110,6 +110,21 @@ section .katex {
   select {
     -webkit-tap-highlight-color: transparent;
   }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Keep iOS from zooming the page when a form control receives focus. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 .scene-stage {
