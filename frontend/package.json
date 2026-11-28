@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc -b --force && vite build && node scripts/build-seo.mjs",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/check-interaction-contract.mjs && vitest run",
     "test:watch": "vitest",
     "seo:sync": "node scripts/sync-seo-equations.mjs",
     "check:seo": "node scripts/check-seo.cjs"
