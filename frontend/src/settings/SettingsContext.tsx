@@ -141,8 +141,28 @@ export function resolveThemeMode(theme: Settings["theme"], systemDark: boolean):
     : theme
 }
 
+const SHELL_THEME_COLOR = { light: "#f4f7fb", dark: "#0c1424" } as const
+
+function syncThemeColor(resolvedTheme: "light" | "dark"): void {
+  if (typeof document === "undefined") return
+  const color = SHELL_THEME_COLOR[resolvedTheme]
+  const metas = document.head.querySelectorAll('meta[name="theme-color"]')
+  if (metas.length === 0) {
+    const meta = document.createElement("meta")
+    meta.setAttribute("name", "theme-color")
+    meta.setAttribute("content", color)
+    document.head.appendChild(meta)
+    return
+  }
+  metas.forEach((meta) => {
+    meta.setAttribute("content", color)
+    meta.removeAttribute("media")
+  })
+}
+
 export function applySettingsToDocument(root: HTMLElement, settings: Settings, resolvedTheme: "light" | "dark"): void {
   root.classList.toggle("dark", resolvedTheme === "dark")
+  syncThemeColor(resolvedTheme)
   root.classList.toggle("reduce-motion", settings.reducedMotion)
   root.classList.toggle("high-contrast", settings.highContrast)
   root.classList.toggle("color-blind", settings.colorBlindMode)
