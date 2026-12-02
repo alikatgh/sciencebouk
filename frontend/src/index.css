@@ -45,6 +45,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
 }
 
 body {
@@ -53,7 +54,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   background: transparent;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -419,7 +420,175 @@ html.reduce-motion {
 .scene-interaction-surface [data-drag-variable][aria-disabled="true"] { cursor: default; }
 
 /* Settings: animation speed multiplier */
-:root { --animation-speed: 1; }
+:root {
+  --animation-speed: 1;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Press feedback uses the independent `scale` property so it composes with
+   Tailwind translates instead of replacing them. Touch controls opt out of
+   the 300ms tap delay, the gray tap flash, and long-press text selection. */
+button,
+[role="button"],
+summary,
+a.inline-flex,
+a.flex {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* `!important` beats a single Tailwind `transition` class, which is emitted
+   outside @layer and would otherwise drop `scale` from the press. Duration
+   stays non-important so the reduced-motion kill switch still wins. */
+button:not([data-drag-variable]),
+[role="button"]:not([data-drag-variable]),
+summary,
+a.inline-flex,
+a.flex {
+  transition-property: scale, color, background-color, border-color, opacity, box-shadow !important;
+  transition-timing-function: var(--ease-out) !important;
+  transition-duration: 140ms;
+}
+
+button:not(:disabled):not([data-drag-variable]):active,
+[role="button"]:not([aria-disabled="true"]):not([data-drag-variable]):active,
+summary:active,
+a.inline-flex:active,
+a.flex:active {
+  scale: 0.97;
+}
+
+/* iOS zooms the page when a focused field is under 16px and does not zoom
+   back. Absolute pixels stay 16px even when the reading-size setting shrinks
+   the root font. Fine pointers may keep the smaller field size. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+.studio-drawer-overlay[data-state="open"] {
+  animation: studio-fade-in 240ms var(--ease-out) both;
+}
+
+.studio-drawer-overlay[data-state="closed"] {
+  animation: studio-fade-out 180ms var(--ease-out) both;
+}
+
+.studio-drawer[data-state="open"][data-side="left"] {
+  animation: studio-drawer-in-left 280ms var(--ease-drawer) both;
+}
+
+.studio-drawer[data-state="closed"][data-side="left"] {
+  animation: studio-drawer-out-left 200ms var(--ease-out) both;
+}
+
+.studio-drawer[data-state="open"][data-side="right"] {
+  animation: studio-drawer-in-right 280ms var(--ease-drawer) both;
+}
+
+.studio-drawer[data-state="closed"][data-side="right"] {
+  animation: studio-drawer-out-right 200ms var(--ease-out) both;
+}
+
+.studio-tooltip {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+
+.studio-tooltip[data-state="delayed-open"],
+.studio-tooltip[data-state="instant-open"] {
+  animation: studio-fade-in 120ms var(--ease-out) both;
+}
+
+.studio-dialog-overlay[data-state="open"] {
+  animation: studio-fade-in 180ms var(--ease-out) both;
+}
+
+.studio-dialog-overlay[data-state="closed"] {
+  animation: studio-fade-out 140ms var(--ease-out) both;
+}
+
+.studio-dialog[data-state="open"] {
+  animation: studio-fade-in 200ms var(--ease-out) both;
+}
+
+.studio-dialog[data-state="closed"] {
+  animation: studio-fade-out 160ms var(--ease-out) both;
+}
+
+@media (max-width: 639px) {
+  .studio-dialog[data-state="open"] {
+    animation: studio-dialog-rise-in 260ms var(--ease-drawer) both;
+  }
+
+  .studio-dialog[data-state="closed"] {
+    animation: studio-dialog-rise-out 180ms var(--ease-out) both;
+  }
+}
+
+@keyframes studio-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes studio-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes studio-drawer-in-left {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes studio-drawer-out-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes studio-drawer-in-right {
+  from { transform: translate3d(100%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes studio-drawer-out-right {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+@keyframes studio-dialog-rise-in {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes studio-dialog-rise-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0, 16px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not([data-drag-variable]),
+  [role="button"]:not([data-drag-variable]),
+  summary,
+  a.inline-flex,
+  a.flex {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.reduce-motion button:not([data-drag-variable]),
+.reduce-motion [role="button"]:not([data-drag-variable]),
+.reduce-motion summary,
+.reduce-motion a.inline-flex,
+.reduce-motion a.flex {
+  transition-duration: 0.01ms !important;
+}
 
 /* App-wide keyboard focus rings — outline-based so they never shift layout
    (state must not change geometry). Extends the slider focus style to every

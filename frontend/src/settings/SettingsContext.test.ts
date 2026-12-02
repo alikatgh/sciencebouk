@@ -77,5 +77,17 @@ describe("SettingsContext helpers", () => {
     expect(root.style.getPropertyValue("--formula-scale")).toBe("1.15")
     expect(root.style.getPropertyValue("--animation-speed")).toBe("0.5")
     expect(root.style.getPropertyValue("--font-body")).toContain("\"Inter\", sans-serif")
+    expect(document.head.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#0c1424")
+  })
+
+  it("paints the browser chrome to match a light shell", () => {
+    const root = document.createElement("div")
+    applySettingsToDocument(root, parseStoredSettings("{}"), "light")
+    const metas = document.head.querySelectorAll('meta[name="theme-color"]')
+    expect(metas.length).toBeGreaterThan(0)
+    metas.forEach((meta) => {
+      expect(meta.getAttribute("content")).toBe("#f4f7fb")
+      expect(meta.hasAttribute("media")).toBe(false)
+    })
   })
 })

@@ -37,7 +37,7 @@ function FontCard({ font, selected, onSelect }: { font: typeof FONTS[0]; selecte
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`rounded-lg border px-3 py-2.5 text-left transition-all ${
+      className={`rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ${
         selected
           ? "border-ocean bg-ocean/5 dark:border-ocean/70 dark:bg-ocean/10"
           : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-slate-600"

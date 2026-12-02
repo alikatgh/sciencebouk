@@ -216,7 +216,7 @@ export default function ProfilePage(): ReactElement {
                   aria-valuemax={total}
                   aria-label="Equations completed"
                 >
-                  <div className="h-full rounded-full bg-ocean transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-ocean transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${pct}%` }} />
                 </div>
               </div>
 

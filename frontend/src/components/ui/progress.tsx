@@ -23,7 +23,7 @@ const Progress = React.forwardRef<
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+        className="h-full rounded-full bg-emerald-500 transition-[width] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{ width: `${numericValue}%` }}
       />
     </ProgressPrimitive.Root>

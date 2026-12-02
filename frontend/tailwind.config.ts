@@ -3,6 +3,11 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   darkMode: "class",
+  // Tailwind v3: hover: only when the pointer can actually hover, so a tap
+  // does not leave the hover style stuck on a phone.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   theme: {
     extend: {
       colors: {
