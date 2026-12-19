@@ -1,12 +1,14 @@
 import type { ReactElement } from "react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, Clock, Flame, Loader2, Settings, Trophy, Sparkles, Target, BookOpen, Route, Zap } from "lucide-react"
+import { ArrowRight, Brain, Clock, Flame, Loader2, Settings, Trophy, Sparkles, Target, BookOpen, Route, Zap } from "lucide-react"
 import { useAuth } from "../auth/AuthContext"
 import { useAllProgress } from "../progress/useProgress"
 import { resolveEquationManifest, useEquationManifest } from "../data/equationManifest"
 import { getLearningPathsWithProgress } from "../data/learningPaths"
 import { useStudyStreak } from "../lib/streak"
+import { useReviewQueue } from "../lib/reviewQueue"
+import { ConceptCheck } from "./scenes/ConceptCheck"
 import { api } from "../api/client"
 import type { DashboardData } from "../api/client"
 import { BILLING_ENABLED } from "../config/billing"
@@ -25,6 +27,8 @@ export default function Dashboard(): ReactElement {
   const equationManifest = resolveEquationManifest(manifestQuery.data)
   const { completedCount, totalTimeMinutes, total, progressByEquation } = useAllProgress()
   const studyStreak = useStudyStreak()
+  const { dueCards, masteredCount } = useReviewQueue()
+  const [activeReviewEqId, setActiveReviewEqId] = useState<number | null>(null)
   const [serverData, setServerData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [analyticsError, setAnalyticsError] = useState(false)
@@ -103,6 +107,12 @@ export default function Dashboard(): ReactElement {
     () => getLearningPathsWithProgress(completedIds),
     [completedIds],
   )
+  const equationById = useMemo(
+    () => new Map(equationManifest.map((eq) => [eq.id, eq])),
+    [equationManifest],
+  )
+  const currentReviewId = activeReviewEqId ?? dueCards[0]?.equationId ?? null
+  const currentReviewEq = currentReviewId ? equationById.get(currentReviewId) ?? null : null
   const streak = Math.max(studyStreak.currentStreak, serverData?.currentStreak ?? 0)
   const mobileStatCards = [
     {
@@ -166,7 +176,7 @@ export default function Dashboard(): ReactElement {
                   onFocus={() => {
                     void prefetchEquationExperience(continueEq.id)
                   }}
-                  className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-ocean/20 bg-white p-6 text-left transition-colors hover:border-ocean dark:bg-slate-900 sm:p-8"
+                  className="studio-surface flex flex-col items-start justify-between gap-6 rounded-2xl border p-6 text-left transition-colors hover:border-ocean sm:p-8"
                   type="button"
                 >
                   <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-ocean text-white  sm:h-14 sm:w-14">
@@ -201,7 +211,7 @@ export default function Dashboard(): ReactElement {
                 {mobileStatCards.map((card) => (
                   <div
                     key={card.key}
-                    className="flex min-w-0 flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 sm:flex-row sm:items-center sm:p-5"
+                    className="studio-surface flex min-w-0 flex-col items-start gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:p-5"
                   >
                     <div className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}>
                       {card.icon}
@@ -219,7 +229,7 @@ export default function Dashboard(): ReactElement {
             </div>
 
             {/* 7-day consistency & XP bar */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 dark:border-slate-700 dark:bg-slate-900">
+            <div className="studio-surface mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
                   <Zap className="h-5 w-5" aria-hidden="true" />
@@ -253,6 +263,77 @@ export default function Dashboard(): ReactElement {
               </div>
             </div>
 
+            {/* Spaced-Repetition Review Queue */}
+            <div className="studio-surface mt-6 rounded-2xl border p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--studio-tint)] text-[var(--studio-accent)]">
+                    <Brain className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[var(--studio-ink)]">
+                      Spaced-repetition review
+                    </h3>
+                    <p className="text-xs text-[var(--studio-muted)]">
+                      {dueCards.length > 0
+                        ? `${dueCards.length} ${dueCards.length === 1 ? "concept" : "concepts"} due for active recall · ${masteredCount} mastered`
+                        : masteredCount > 0
+                          ? `All caught up · ${masteredCount} ${masteredCount === 1 ? "concept" : "concepts"} in long-term memory`
+                          : "Answer concept checks or prediction challenges to build your personal review queue."}
+                    </p>
+                  </div>
+                </div>
+                {dueCards.length > 0 && currentReviewEq && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/equation/${currentReviewEq.id}`)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--studio-line)] px-3 py-1.5 text-xs font-semibold text-[var(--studio-accent)] transition hover:border-ocean"
+                  >
+                    Open lab <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {dueCards.length > 0 && currentReviewEq && (
+                <div className="mt-4 rounded-xl border border-[var(--studio-line)] bg-[var(--studio-surface-subtle)] p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--studio-ink)]">
+                      #{currentReviewEq.id} · {currentReviewEq.title}
+                    </span>
+                    {dueCards.length > 1 && (
+                      <div className="flex flex-wrap gap-1">
+                        {dueCards.slice(0, 5).map((card) => (
+                          <button
+                            key={card.equationId}
+                            type="button"
+                            onClick={() => setActiveReviewEqId(card.equationId)}
+                            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition ${
+                              card.equationId === currentReviewEq.id
+                                ? "bg-ocean text-white"
+                                : "border border-[var(--studio-line)] bg-[var(--studio-control)] text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
+                            }`}
+                          >
+                            #{card.equationId}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <ConceptCheck
+                    equationId={currentReviewEq.id}
+                    resetKey={`dash-review-${currentReviewEq.id}`}
+                    variant="practice"
+                    onCompleted={() => {
+                      const nextCard = dueCards.find((c) => c.equationId !== currentReviewEq.id)
+                      if (nextCard) {
+                        setTimeout(() => setActiveReviewEqId(nextCard.equationId), 1400)
+                      }
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
             {/* Curated Learning Paths mastery */}
             <div className="mt-9">
               <div className="mb-4 flex items-center justify-between gap-3">
@@ -265,7 +346,7 @@ export default function Dashboard(): ReactElement {
                 {pathProgress.map((path) => (
                   <div
                     key={path.slug}
-                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+                    className="studio-surface flex flex-col rounded-2xl border p-5"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <span className="font-medium">{path.level}</span>

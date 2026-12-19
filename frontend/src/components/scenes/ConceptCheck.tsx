@@ -1,33 +1,87 @@
 import type { ReactElement } from "react"
 import { useEffect, useRef, useState } from "react"
-import { getConceptCheck, type ConceptCheck as ConceptCheckContent } from "../../data/conceptChecks"
+import { ArrowRight, RotateCcw } from "lucide-react"
+import { getConceptChecks, type ConceptCheck as ConceptCheckContent } from "../../data/conceptChecks"
 import { track } from "../../lib/analytics"
 import { recordStudyActivity } from "../../lib/streak"
+import { recordReviewResult } from "../../lib/reviewQueue"
 
 interface ConceptCheckProps {
   equationId: number
   onAnswer?: (index: number | null) => void
+  onCompleted?: (correct: boolean) => void
   resetKey?: string | number
   variant?: "practice" | "lesson"
 }
 
-/** A curated concept check, shared by optional practice and guided lessons. */
-export function ConceptCheck({ equationId, onAnswer, resetKey, variant = "practice" }: ConceptCheckProps): ReactElement | null {
-  const check = getConceptCheck(equationId)
-  if (!check) return null
+/** Curated concept checks, supporting multi-step practice and single-step guided lessons. */
+export function ConceptCheck({ equationId, onAnswer, onCompleted, resetKey, variant = "practice" }: ConceptCheckProps): ReactElement | null {
+  const checks = getConceptChecks(equationId)
+  if (checks.length === 0) return null
 
   return (
-    <ConceptCheckQuestion
+    <ConceptCheckSequence
       key={JSON.stringify([equationId, resetKey])}
-      equationId={equationId} check={check} onAnswer={onAnswer} variant={variant}
+      equationId={equationId}
+      checks={variant === "lesson" ? [checks[0]] : checks}
+      onAnswer={onAnswer}
+      onCompleted={onCompleted}
+      variant={variant}
     />
   )
 }
 
-function ConceptCheckQuestion({ equationId, check, onAnswer, variant }: {
+function ConceptCheckSequence({
+  equationId,
+  checks,
+  onAnswer,
+  onCompleted,
+  variant,
+}: {
+  equationId: number
+  checks: ConceptCheckContent[]
+  onAnswer?: ConceptCheckProps["onAnswer"]
+  onCompleted?: ConceptCheckProps["onCompleted"]
+  variant: "practice" | "lesson"
+}): ReactElement {
+  const [questionIdx, setQuestionIdx] = useState(0)
+  const check = checks[questionIdx] ?? checks[0]
+
+  return (
+    <ConceptCheckQuestion
+      key={`${equationId}-${questionIdx}`}
+      equationId={equationId}
+      check={check}
+      index={questionIdx}
+      total={checks.length}
+      onAnswer={onAnswer}
+      onCompleted={onCompleted}
+      onNext={questionIdx + 1 < checks.length ? () => setQuestionIdx((i) => i + 1) : undefined}
+      onRestart={checks.length > 1 && questionIdx > 0 ? () => setQuestionIdx(0) : undefined}
+      variant={variant}
+    />
+  )
+}
+
+function ConceptCheckQuestion({
+  equationId,
+  check,
+  index,
+  total,
+  onAnswer,
+  onCompleted,
+  onNext,
+  onRestart,
+  variant,
+}: {
   equationId: number
   check: ConceptCheckContent
+  index: number
+  total: number
   onAnswer?: ConceptCheckProps["onAnswer"]
+  onCompleted?: ConceptCheckProps["onCompleted"]
+  onNext?: () => void
+  onRestart?: () => void
   variant: "practice" | "lesson"
 }): ReactElement {
   const [selected, setSelected] = useState<number | null>(null)
@@ -46,6 +100,22 @@ function ConceptCheckQuestion({ equationId, check, onAnswer, variant }: {
 
   return (
     <div role="group" aria-label="Concept check" className="w-full">
+      {total > 1 && variant === "practice" && (
+        <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-semibold text-[var(--studio-muted)]">
+          <span>Challenge {index + 1} of {total}</span>
+          <div className="flex items-center gap-1" aria-hidden="true">
+            {Array.from({ length: total }, (_, dotIdx) => (
+              <span
+                key={dotIdx}
+                className={`h-1.5 w-4 rounded-full transition-colors ${
+                  dotIdx === index ? "bg-ocean" : dotIdx < index ? "bg-emerald-500" : "bg-[var(--studio-line)]"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       <p className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200">{check.question}</p>
 
       <div className="mt-2.5 flex flex-col gap-1.5">
@@ -65,10 +135,13 @@ function ConceptCheckQuestion({ equationId, check, onAnswer, variant }: {
               type="button"
               disabled={variant === "lesson" && answered}
               onClick={() => {
+                const correct = i === check.correctIndex
                 setSelected(i)
                 onAnswer?.(i)
-                if (i === check.correctIndex) recordStudyActivity("check")
-                track("concept_check_answered", { equationId, correct: i === check.correctIndex })
+                onCompleted?.(correct)
+                recordReviewResult(equationId, correct)
+                if (correct) recordStudyActivity("check")
+                track("concept_check_answered", { equationId, correct })
               }}
               aria-pressed={isChosen}
               className={`min-h-11 rounded-lg border px-3 py-2 text-left text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${tone}`}
@@ -98,6 +171,28 @@ function ConceptCheckQuestion({ equationId, check, onAnswer, variant }: {
             >
               Try again
             </button>
+          )}
+          {variant === "practice" && (onNext || onRestart) && (
+            <div className="mt-2.5 flex items-center gap-2">
+              {onNext && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-ocean px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-ocean/90"
+                >
+                  Next challenge <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+              {onRestart && (
+                <button
+                  type="button"
+                  onClick={onRestart}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--studio-line)] px-3 py-1.5 text-xs font-semibold text-[var(--studio-muted)] transition hover:text-[var(--studio-ink)]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Back to challenge 1
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

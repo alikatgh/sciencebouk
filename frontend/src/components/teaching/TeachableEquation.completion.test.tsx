@@ -26,11 +26,15 @@ vi.mock("../../hooks/useContainerSize", () => ({ useContainerSize: () => ({ widt
 vi.mock("../../auth/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, isPro: true }) }))
 vi.mock("../../api/hooks", () => ({ useEquation: () => ({ data: undefined }) }))
 vi.mock("../../data/equationConfig", () => ({ useEquationConfig: () => undefined }))
-vi.mock("../../data/conceptChecks", () => ({
-  getConceptCheck: (id: number) => id === 999 ? null : ({
+vi.mock("../../data/conceptChecks", () => {
+  const sample = {
     question: "What changed?", options: ["Nothing", "The relationship"], correctIndex: 1, explanation: "The values are related.",
-  }),
-}))
+  }
+  return {
+    getConceptCheck: (id: number) => (id === 999 ? null : sample),
+    getConceptChecks: (id: number) => (id === 999 ? [] : [sample]),
+  }
+})
 vi.mock("../../progress/useProgress", () => ({
   useProgress: () => ({ progress: progress.value, updateProgress: progress.update, markVariableExplored: progress.explore }),
 }))

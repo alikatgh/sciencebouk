@@ -115,6 +115,30 @@ class RegisterTests(TestCase):
             {'invites_required': True, 'google_client_id': 'client-123.apps.googleusercontent.com'},
         )
 
+    def test_change_password_validates_current_and_updates_password(self):
+        user = make_user(email='rotate@example.com', password='oldstrongpass1')
+        self.client.force_authenticate(user=user)
+
+        wrong = self.client.post('/api/auth/change-password/', {
+            'current_password': 'wrongpassword',
+            'new_password': 'newstrongpass2',
+        }, format='json')
+        self.assertEqual(wrong.status_code, 400)
+
+        short = self.client.post('/api/auth/change-password/', {
+            'current_password': 'oldstrongpass1',
+            'new_password': '123',
+        }, format='json')
+        self.assertEqual(short.status_code, 400)
+
+        ok = self.client.post('/api/auth/change-password/', {
+            'current_password': 'oldstrongpass1',
+            'new_password': 'newstrongpass2',
+        }, format='json')
+        self.assertEqual(ok.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('newstrongpass2'))
+
     def test_register_returns_201(self):
         response = self.client.post('/api/auth/register/', {
             'email': 'new@example.com',

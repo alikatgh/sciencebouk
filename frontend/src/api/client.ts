@@ -225,5 +225,13 @@ export const api = {
         body: form,
       })
     },
+    changePassword: (currentPassword: string, newPassword: string) =>
+      request<{ ok: boolean }>('/auth/change-password/', {
+        method: 'POST',
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      }),
   },
 }

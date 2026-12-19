@@ -505,7 +505,165 @@ export const conceptChecks: Record<number, ConceptCheck> = {
   },
 }
 
-/** The concept check for an equation, or null if none is curated. */
+/**
+ * Follow-up transfer checks for flagship and bespoke-lab equations so learners
+ * can test a second angle on the same law in practice mode.
+ */
+export const followUpConceptChecks: Record<number, ConceptCheck[]> = {
+  1: [{
+    question: "A right triangle has legs 5 and 12. What is the area of the square built on its hypotenuse?",
+    options: ["17", "169", "144"],
+    correctIndex: 1,
+    explanation: "c² = a² + b² = 25 + 144 = 169 (so the hypotenuse length is 13).",
+  }],
+  2: [{
+    question: "If log₁₀(x) = 3 and log₁₀(y) = 2, what is log₁₀(x · y)?",
+    options: ["5", "6", "100000"],
+    correctIndex: 0,
+    explanation: "Logarithms turn products into sums: log₁₀(xy) = log₁₀(x) + log₁₀(y) = 3 + 2 = 5.",
+  }],
+  3: [{
+    question: "As the step h between two secant points shrinks toward zero, the secant slope approaches…",
+    options: ["the area under the curve", "the instantaneous tangent slope", "always infinity"],
+    correctIndex: 1,
+    explanation: "The derivative is the limit of (f(t+h) − f(t))/h as h → 0, which geometrically is the tangent line's slope.",
+  }],
+  4: [{
+    question: "If you double both masses m₁ and m₂ while keeping their separation r fixed, gravity becomes…",
+    options: ["twice as strong", "four times as strong", "half as strong"],
+    correctIndex: 1,
+    explanation: "F ∝ m₁ · m₂. Doubling each mass multiplies the product by 2 × 2 = 4.",
+  }],
+  5: [{
+    question: "When two identical waves meet exactly crest-to-trough, their superposition has amplitude…",
+    options: ["double", "zero", "unchanged"],
+    correctIndex: 1,
+    explanation: "Opposite displacements cancel point-by-point — destructive interference produces zero net displacement.",
+  }],
+  6: [{
+    question: "Multiplying a complex number by i twice (i²) rotates it by…",
+    options: ["90°", "180° (flips its sign)", "360°"],
+    correctIndex: 1,
+    explanation: "Two 90° turns make a 180° half-turn, which matches i² = −1.",
+  }],
+  7: [{
+    question: "A polyhedron has 20 vertices and 30 edges (a dodecahedron). How many faces must it have?",
+    options: ["10", "12", "14"],
+    correctIndex: 1,
+    explanation: "V − E + F = 2 ⇒ 20 − 30 + F = 2 ⇒ F = 12.",
+  }],
+  8: [{
+    question: "Roughly what share of a normal distribution lies within ±1 standard deviation of the mean?",
+    options: ["about 50%", "about 68%", "about 99.7%"],
+    correctIndex: 1,
+    explanation: "The empirical rule puts ~68% within ±1σ, ~95% within ±2σ, and ~99.7% within ±3σ.",
+  }],
+  9: [{
+    question: "To sharpen a smooth sine wave toward a square-like edge, you primarily add…",
+    options: ["lower-frequency constants", "higher-frequency harmonics", "only a phase shift"],
+    correctIndex: 1,
+    explanation: "Sharp transitions require rapid oscillations, which come from higher-frequency harmonics in the spectrum.",
+  }],
+  10: [{
+    question: "Doubling the flow speed past the same obstacle in the same fluid makes the Reynolds number…",
+    options: ["halve", "double", "stay the same"],
+    correctIndex: 1,
+    explanation: "Re = UL/ν is directly proportional to speed U, pushing the flow closer to turbulence.",
+  }],
+  11: [{
+    question: "In an electromagnetic wave propagating through vacuum, the E and B fields oscillate…",
+    options: ["parallel to travel direction", "perpendicular to each other and to travel direction", "only in one static direction"],
+    correctIndex: 1,
+    explanation: "Light is a transverse wave: E, B, and the direction of propagation are mutually perpendicular.",
+  }],
+  12: [{
+    question: "Raising the temperature of gas particles in a fixed box generally makes the number of accessible microstates Ω…",
+    options: ["decrease", "increase", "stay constant"],
+    correctIndex: 1,
+    explanation: "Higher thermal energy opens more momentum/position states, raising Ω and thus entropy S = k_B ln Ω.",
+  }],
+  13: [{
+    question: "At v = 0.6c, what is the Lorentz factor γ = 1/√(1 − v²/c²)?",
+    options: ["1.0", "1.25", "2.0"],
+    correctIndex: 1,
+    explanation: "1 − 0.6² = 0.64, √0.64 = 0.8, and 1 / 0.8 = 1.25.",
+  }],
+  14: [{
+    question: "Squeezing a quantum particle into a narrower box (smaller L) makes its ground-state energy…",
+    options: ["decrease", "increase", "drop to zero"],
+    correctIndex: 1,
+    explanation: "E_n ∝ n²/L². Confining the wavefunction to a smaller L increases curvature and kinetic energy.",
+  }],
+  15: [{
+    question: "A fair 4-sided die has four equally likely outcomes. Its Shannon entropy is…",
+    options: ["1 bit", "2 bits", "4 bits"],
+    correctIndex: 1,
+    explanation: "H = log₂(4) = 2 bits — two yes/no questions always identify which face landed.",
+  }],
+  16: [{
+    question: "In the logistic map x_{n+1} = r x_n(1 − x_n), raising r past ~3.0 first produces…",
+    options: ["extinction to zero", "period-doubling oscillations", "a constant straight line"],
+    correctIndex: 1,
+    explanation: "Past r = 3, the single fixed point becomes unstable and bifurcates into a 2-cycle, then 4, 8, and chaos.",
+  }],
+  17: [{
+    question: "Holding everything else constant, giving a European call option more time to expiration T usually makes it…",
+    options: ["more valuable", "less valuable", "always worthless"],
+    correctIndex: 0,
+    explanation: "More time gives the underlying stock more room to rise above the strike while downside remains capped at 0.",
+  }],
+  22: [{
+    question: "On J(θ) = θ², what happens if the learning rate α exceeds 1?",
+    options: ["It jumps straight to 0", "Each step overshoots farther away and diverges", "It stops moving"],
+    correctIndex: 1,
+    explanation: "Since θ′ = θ(1 − 2α), when α > 1 we have |1 − 2α| > 1, so the magnitude grows on every iteration.",
+  }],
+  26: [{
+    question: "At constant temperature and moles, compressing a gas to half its volume makes its pressure…",
+    options: ["halve", "double", "stay the same"],
+    correctIndex: 1,
+    explanation: "Boyle's law (from PV = nRT): P = nRT/V, so halving V doubles the collision rate and pressure.",
+  }],
+  34: [{
+    question: "The same net force pushes two blocks, one twice as massive as the other. The heavier block accelerates…",
+    options: ["twice as fast", "half as fast", "at the same rate"],
+    correctIndex: 1,
+    explanation: "a = F/m. Doubling mass m for the same force F cuts acceleration in half.",
+  }],
+  37: [{
+    question: "If current I = 3 A flows through a 12 Ω resistor, what voltage drop appears across it?",
+    options: ["4 V", "15 V", "36 V"],
+    correctIndex: 2,
+    explanation: "By Ohm's law, V = I · R = 3 A × 12 Ω = 36 V.",
+  }],
+  38: [{
+    question: "Total internal reflection can only occur when light travels from…",
+    options: ["lower index to higher index (n₁ < n₂)", "higher index to lower index (n₁ > n₂)", "any medium at 0°"],
+    correctIndex: 1,
+    explanation: "Only when n₁ > n₂ can (n₁/n₂) sin θ₁ exceed 1, leaving no real refracted angle θ₂.",
+  }],
+  51: [{
+    question: "Why does compound interest pull further ahead of simple interest over long horizons?",
+    options: ["The interest rate rises every year", "Interest earns interest on top of prior interest", "Principal is doubled every year"],
+    correctIndex: 1,
+    explanation: "Each period multiplies the entire accumulated balance by (1 + r), creating exponential rather than linear growth.",
+  }],
+  70: [{
+    question: "A planet orbits at 4 AU around a Sun-mass star (M = 1). Its orbital period T is…",
+    options: ["4 years", "8 years", "16 years"],
+    correctIndex: 1,
+    explanation: "T = √(a³/M) = √(4³/1) = √64 = 8 Earth years.",
+  }],
+}
+
+/** The primary concept check for an equation, or null if none is curated. */
 export function getConceptCheck(equationId: number): ConceptCheck | null {
   return conceptChecks[equationId] ?? null
+}
+
+/** All curated concept checks for an equation (primary + optional follow-ups). */
+export function getConceptChecks(equationId: number): ConceptCheck[] {
+  const primary = conceptChecks[equationId]
+  if (!primary) return []
+  return [primary, ...(followUpConceptChecks[equationId] ?? [])]
 }

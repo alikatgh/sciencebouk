@@ -18,6 +18,12 @@ Global rules: `~/.claude/CLAUDE.md`.
 
 ---
 
+### 2026-12-19 — Generic subject stages, single-question recall, and missing password change
+- **Symptom:** High-impact subject equations (Ohm's Law, Snell's Law, Ideal Gas Law, Newton's 2nd Law, Gradient Descent, Compound Interest, Kepler's 3rd Law) only showed generic curves; practice stopped at 1 question without spaced-repetition scheduling; authenticated users had no in-app password-change endpoint, and `ProfilePage` hid Dashboard for free users.
+- **Cause:** `ConfigurableEquationScene` rendered only `ResponseCurve` without domain labs; `ConceptCheck` rendered a single entry with no review scheduler; `accounts/views.py` lacked `change_password` and `ProfilePage` gated Dashboard on `isPro` while using hardcoded slate surfaces.
+- **Fix:** Added `SubjectVisualLab.tsx` (7 tactile labs with `Lab`/`Curve` toggle in `ConfigurableEquationScene`), `reviewQueue.ts` SM-2 spaced-repetition scheduler + inline Dashboard review deck, 24 follow-up transfer checks in `conceptChecks.ts` + multi-step `ConceptCheck.tsx` + `PredictionChallenge` XP/review hooks, `POST /api/auth/change-password/` + `ProfilePage` security panel, and unified `studio-surface` tokens.
+- **Lesson:** Layer bespoke subject simulations inside `ConfigurableEquationScene` so API-driven lessons, presets, share URLs, and x-axis curve inspection stay intact without duplication.
+
 ### 2026-12-19 — Auth signup blocked by hardcoded invite gate, unstyled auth/Euler screens, and remaining light-only SVG cards
 - **Symptom:** `/signup` required an invite code even when `DJANGO_INVITES_REQUIRED=0` on prod; `/login` & `/signup` had no theme toggle, light-only SVG preview, and overflowed the viewport; `/equation/7` showed clunky SVG selector pills, a full-canvas blue focus ring on pointer click, and light-only faces; 9 other scenes still had white cards/pills/gridlines or `text-ink` without dark overrides.
 - **Cause:** `AuthPage` hardcoded `required` invite code instead of reading backend config and lacked semantic studio tokens; `<g class="polyhedron-rotation" tabindex="0">` matched `:focus-visible` on Chrome mouse clicks; `EntropyScene`, `CalculusScene`, `LogarithmScene`, `FourierScene`, `ComplexScene`, `NormalDistributionScene`, `ChaosScene`, `WaveScene`, and `MaxwellScene` retained literal `#fff`/`#f1f5f9`/`#cbd5e1` values.

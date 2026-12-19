@@ -102,4 +102,13 @@ describe("ConceptCheck", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: "increases" })).toHaveFocus()
   })
+
+  it("advances to a follow-up transfer challenge in practice mode", async () => {
+    render(<ConceptCheck equationId={37} variant="practice" />)
+    expect(screen.getByText(/Challenge 1 of 2/i)).toBeInTheDocument()
+    await userEvent.click(screen.getByText("decreases"))
+    await userEvent.click(screen.getByRole("button", { name: /Next challenge/i }))
+    expect(screen.getByText(/Challenge 2 of 2/i)).toBeInTheDocument()
+    expect(screen.getByText(/36 V/)).toBeInTheDocument()
+  })
 })

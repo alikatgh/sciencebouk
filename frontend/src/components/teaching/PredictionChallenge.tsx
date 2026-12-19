@@ -1,5 +1,8 @@
 import { useId, useMemo, useState } from "react"
 import { formatResultValue } from "../../data/subjectResults"
+import { recordStudyActivity } from "../../lib/streak"
+import { recordReviewResult } from "../../lib/reviewQueue"
+import { useEquationId } from "./EquationContext"
 import { Button } from "../ui/button"
 import { createPredictionExperiment, predictionInputsKey } from "./predictionExperiment"
 import type { PredictionDirection, PredictionExperiment } from "./predictionExperiment"
@@ -38,6 +41,7 @@ function withUnit(value: string, unit?: string): string {
 export function PredictionChallenge({ measurement, variables, values, onRun }: PredictionChallengeProps) {
   const headingId = useId()
   const questionId = useId()
+  const equationId = useEquationId()
   const sourceKey = predictionInputsKey(variables, values)
   const [trialIndex, setTrialIndex] = useState(0)
   const [selection, setSelection] = useState<{ experiment: PredictionExperiment; direction: PredictionDirection } | null>(null)
@@ -70,6 +74,9 @@ export function PredictionChallenge({ measurement, variables, values, onRun }: P
     }
     setObservation({ experiment, prediction: answer })
     setRejectedRun(false)
+    const matched = answer === experiment.direction
+    if (matched) recordStudyActivity("check")
+    if (equationId > 0) recordReviewResult(equationId, matched)
   }
 
   function tryAnother() {

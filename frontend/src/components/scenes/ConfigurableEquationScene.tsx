@@ -15,6 +15,7 @@ import { SceneInteractionSurface } from "../teaching/SceneInteractionSurface"
 import { useEquation } from "../../api/hooks"
 import { subjectResults, formatResultValue } from "../../data/subjectResults"
 import { ResponseCurve, pickSweepVariable } from "./ResponseCurve"
+import { SubjectVisualLab, hasSubjectVisualLab } from "./SubjectVisualLab"
 
 /**
  * A data-driven scene used for every equation that does not ship a bespoke
@@ -258,6 +259,12 @@ function GenericMetersVisual({
   const result = subjectResults[equationId]
   const resultValue = result ? result.compute(vars) : null
   const [sweepName, setSweepName] = useState<string | null>(null)
+  const hasLab = hasSubjectVisualLab(equationId)
+  const [stageMode, setStageMode] = useState<"lab" | "curve">(() => (hasLab ? "lab" : "curve"))
+
+  useEffect(() => {
+    setStageMode(hasSubjectVisualLab(equationId) ? "lab" : "curve")
+  }, [equationId])
   // Memoised so pickSweepVariable doesn't re-run on every drag frame (vars change
   // each frame, but the sweep choice only depends on result/variables/sweepName).
   const activeSweep = useMemo(
@@ -316,6 +323,38 @@ function GenericMetersVisual({
   return (
     <div data-scene-canvas className="scene-stage studio-surface flex h-full w-full min-h-0 flex-col rounded-2xl border">
       <div className="relative flex shrink-0 flex-wrap items-center gap-1 py-2 pl-3 pr-24 sm:pr-44">
+        {hasLab && result && (
+          <div
+            role="group"
+            aria-label="Visualization mode"
+            className="mr-1 inline-flex rounded-lg border border-[var(--studio-line)] bg-[var(--studio-surface-subtle)] p-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={stageMode === "lab"}
+              onClick={() => setStageMode("lab")}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                stageMode === "lab"
+                  ? "bg-ocean text-white shadow-sm"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
+              }`}
+            >
+              Lab
+            </button>
+            <button
+              type="button"
+              aria-pressed={stageMode === "curve"}
+              onClick={() => setStageMode("curve")}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                stageMode === "curve"
+                  ? "bg-ocean text-white shadow-sm"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-ink)]"
+              }`}
+            >
+              Curve
+            </button>
+          </div>
+        )}
         <button
           type="button"
           onClick={resetInputs}
@@ -400,7 +439,11 @@ function GenericMetersVisual({
       {result ? (
         <div className="flex min-h-0 w-full flex-1 flex-col">
           <div className="min-h-0 flex-1">
-            <ResponseCurve equationId={equationId} variables={variables} vars={vars} sweepOverride={sweepName ?? undefined} />
+            {hasLab && stageMode === "lab" ? (
+              <SubjectVisualLab equationId={equationId} variables={variables} vars={vars} />
+            ) : (
+              <ResponseCurve equationId={equationId} variables={variables} vars={vars} sweepOverride={sweepName ?? undefined} />
+            )}
           </div>
           {meters.length > 1 && (
             <div role="group" aria-label="Choose x-axis variable" className="flex shrink-0 flex-wrap items-center justify-center gap-1.5 border-t border-slate-200/70 px-3 pb-2 pt-2 dark:border-slate-700/70">
@@ -414,7 +457,10 @@ function GenericMetersVisual({
                     key={variable.name}
                     data-drag-variable={variable.name}
                     type="button"
-                    onClick={() => setSweepName(variable.name)}
+                    onClick={() => {
+                      setSweepName(variable.name)
+                      setStageMode("curve")
+                    }}
                     aria-pressed={isActive}
                     aria-label={`Set x-axis to ${variable.description || variable.name} (${variable.symbol})`}
                     title={variable.description || variable.name}

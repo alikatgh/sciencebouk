@@ -171,6 +171,33 @@ def update_profile(request):
     return Response(UserSerializer(request.user).data)
 
 
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AuthRateThrottle])
+def change_password(request):
+    """Allow an authenticated user with a usable password to rotate it safely."""
+    current_password = request.data.get('current_password', '')
+    new_password = request.data.get('new_password', '')
+    if not isinstance(current_password, str) or not isinstance(new_password, str):
+        return Response({'detail': 'Invalid password payload'}, status=status.HTTP_400_BAD_REQUEST)
+
+    user = request.user
+    if user.has_usable_password():
+        if not current_password or not user.check_password(current_password):
+            return Response({'detail': 'Current password is incorrect'}, status=status.HTTP_400_BAD_REQUEST)
+
+    from django.contrib.auth.password_validation import validate_password
+    from django.core.exceptions import ValidationError as DjangoValidationError
+    try:
+        validate_password(new_password, user=user)
+    except DjangoValidationError as exc:
+        return Response({'detail': exc.messages[0], 'new_password': list(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new_password)
+    user.save(update_fields=['password'])
+    return Response({'ok': True})
+
+
 # Magic-byte signatures for the avatar image types we accept. Validating the
 # file *content* (not just the .ext in the filename) stops a non-image being
 # uploaded as avatar.png and later served from the media path.
