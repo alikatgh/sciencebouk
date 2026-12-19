@@ -541,7 +541,7 @@ function D3MaxwellVisual({ wavelength, onVarChange, onAction }: Props): ReactEle
     // Axis line
     wm.append("line").attr("class", "wave-axis")
       .attr("x1", waveLeft).attr("y1", waveCenter).attr("x2", waveRight).attr("y2", waveCenter)
-      .attr("stroke", "#cbd5e1").attr("stroke-width", 2).attr("stroke-dasharray", "6 4")
+      .attr("stroke", "var(--scene-hair)").attr("stroke-width", 2).attr("stroke-dasharray", "6 4")
 
     // E area fill
     wm.append("path").attr("class", "e-area").attr("fill", "#1e40af").attr("fill-opacity", 0.08)

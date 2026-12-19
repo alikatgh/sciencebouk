@@ -318,7 +318,7 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
                 x2={frame.xScale(tick)}
                 y1={frame.plotTop}
                 y2={frame.plotBottom}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -329,13 +329,13 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
                 x2={frame.plotRight}
                 y1={frame.yScale(tick)}
                 y2={frame.yScale(tick)}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
 
-            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="#cbd5e1" />
-            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="#cbd5e1" />
+            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="var(--scene-hair)" />
+            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="var(--scene-hair)" />
 
             {showArea && areaPath && <path data-drag-variable="t" aria-label="Change the endpoint t of the shaded area" d={areaPath} fill={VAR_COLORS.primary} opacity={0.12} />}
             <g data-drag-variable="t" aria-label="Point t along the function curve">
@@ -372,22 +372,22 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
 
             {xTicks.map((tick) => (
               <g key={`tick-x-${tick}`}>
-                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="#cbd5e1" />
-                <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize={compact ? "10" : "12"} fill="#94a3b8">
+                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="var(--scene-hair)" />
+                <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize={compact ? "10" : "12"} fill="var(--scene-muted)">
                   {tick.toFixed(0)}
                 </text>
               </g>
             ))}
             {yTicks.map((tick) => (
               <g key={`tick-y-${tick}`}>
-                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="#cbd5e1" />
-                <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize={compact ? "10" : "12"} fill="#94a3b8">
+                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="var(--scene-hair)" />
+                <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize={compact ? "10" : "12"} fill="var(--scene-muted)">
                   {tick.toFixed(0)}
                 </text>
               </g>
             ))}
 
-            <text x={(frame.plotLeft + frame.plotRight) / 2} y={frame.height - 6} textAnchor="middle" fontSize={compact ? "11" : "13"} fill="#64748b" fontWeight="600">
+            <text x={(frame.plotLeft + frame.plotRight) / 2} y={frame.height - 6} textAnchor="middle" fontSize={compact ? "11" : "13"} fill="var(--scene-muted)" fontWeight="600">
               {ultraCompact ? "" : "x"}
             </text>
             <text
@@ -395,7 +395,7 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
               y={(frame.plotTop + frame.plotBottom) / 2}
               textAnchor="middle"
               fontSize={compact ? "11" : "13"}
-              fill="#64748b"
+              fill="var(--scene-muted)"
               fontWeight="600"
               transform={`rotate(-90 16 ${(frame.plotTop + frame.plotBottom) / 2})`}
             >
@@ -418,7 +418,7 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
                 cy={frame.yScale(f(t))}
                 r={isDragging ? 13 : 10}
                 fill={VAR_COLORS.primary}
-                stroke="white"
+                stroke="var(--scene-surface)"
                 strokeWidth={3}
                 style={{ filter: isDragging ? "drop-shadow(0 0 6px rgba(59,130,246,0.5))" : undefined }}
               />
@@ -431,7 +431,7 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
                 cy={frame.yScale(f(t + h))}
                 r={6}
                 fill={VAR_COLORS.secondary}
-                stroke="white"
+                stroke="var(--scene-surface)"
                 strokeWidth={2}
               />
             </g>
@@ -439,14 +439,14 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
         </div>
 
         {/* Toggle buttons */}
-        <div className={`flex border-t border-slate-100 dark:border-slate-700 ${compact ? "flex-wrap gap-2 px-3 py-2.5" : "items-center gap-3 px-4 py-2"}`}>
+        <div className={`flex border-t border-[var(--studio-line)] ${compact ? "flex-wrap gap-2 px-3 py-2.5" : "items-center gap-3 px-4 py-2"}`}>
           <button
             onClick={() => setShowArea(v => !v)}
             className={`rounded-full border ${compact ? "px-3.5 py-1.5" : "px-4 py-1"} text-xs font-semibold transition-colors`}
             style={{
-              backgroundColor: showArea ? "#4f73ff" : "white",
-              borderColor: showArea ? "#4f73ff" : "#e2e8f0",
-              color: showArea ? "white" : "#64748b",
+              backgroundColor: showArea ? "#4f73ff" : "var(--studio-control)",
+              borderColor: showArea ? "#4f73ff" : "var(--studio-line)",
+              color: showArea ? "#ffffff" : "var(--studio-muted)",
             }}
           >
             {ultraCompact
@@ -457,9 +457,9 @@ function CalculusChart({ t, h, onVarChange }: CalculusChartProps): ReactElement 
             onClick={() => setShowDeriv(v => !v)}
             className={`rounded-full border ${compact ? "px-3.5 py-1.5" : "px-4 py-1"} text-xs font-semibold transition-colors`}
             style={{
-              backgroundColor: showDeriv ? "#06b6d4" : "white",
-              borderColor: showDeriv ? "#06b6d4" : "#e2e8f0",
-              color: showDeriv ? "white" : "#64748b",
+              backgroundColor: showDeriv ? "#06b6d4" : "var(--studio-control)",
+              borderColor: showDeriv ? "#06b6d4" : "var(--studio-line)",
+              color: showDeriv ? "#ffffff" : "var(--studio-muted)",
             }}
           >
             {ultraCompact

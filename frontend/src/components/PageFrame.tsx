@@ -21,14 +21,14 @@ export function PageFrame({ children, title, description, actions, className = "
   }, [pathname, hash])
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#f3f6fb] text-ink dark:bg-slate-950 dark:text-slate-100">
+    <div className="studio-shell flex min-h-[100dvh] flex-col">
       <TopNav showBack />
       <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-8 pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] sm:px-6 sm:py-12 lg:px-8 ${className}`}>
         {title && (
-          <header className="mb-8 flex flex-col gap-5 border-b border-slate-200 pb-7 dark:border-slate-800 sm:flex-row sm:items-end sm:justify-between">
+          <header className="mb-8 flex flex-col gap-5 border-b border-[var(--studio-line)] pb-7 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <h1 className="font-display text-3xl font-bold tracking-tight text-ink dark:text-white sm:text-4xl">{title}</h1>
-              {description && <p className="mt-3 text-base leading-7 text-slate-600 dark:text-slate-400">{description}</p>}
+              <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--studio-ink)] sm:text-4xl">{title}</h1>
+              {description && <p className="mt-3 text-base leading-7 text-[var(--studio-muted)]">{description}</p>}
             </div>
             {actions && <div className="shrink-0">{actions}</div>}
           </header>

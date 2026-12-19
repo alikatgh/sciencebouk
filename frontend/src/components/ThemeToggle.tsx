@@ -1,6 +1,6 @@
 import type { ReactElement } from "react"
 import { Moon, Sun } from "lucide-react"
-import { useSettings } from "../settings/SettingsContext"
+import { useOptionalSettings } from "../settings/SettingsContext"
 import { cn } from "../lib/utils"
 
 interface ThemeToggleProps {
@@ -8,8 +8,10 @@ interface ThemeToggleProps {
   compact?: boolean
 }
 
-export function ThemeToggle({ className, compact = false }: ThemeToggleProps): ReactElement {
-  const { resolvedTheme, update } = useSettings()
+export function ThemeToggle({ className, compact = false }: ThemeToggleProps): ReactElement | null {
+  const ctx = useOptionalSettings()
+  if (!ctx) return null
+  const { resolvedTheme, update } = ctx
   const isDark = resolvedTheme === "dark"
 
   return (

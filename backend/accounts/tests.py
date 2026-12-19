@@ -101,6 +101,20 @@ class RegisterTests(TestCase):
     def setUp(self):
         self.client = APIClient()
 
+    def test_auth_config_returns_public_flags(self):
+        with override_settings(INVITES_REQUIRED=False, GOOGLE_OAUTH_CLIENT_ID=''):
+            response = self.client.get('/api/auth/config/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {'invites_required': False, 'google_client_id': ''})
+
+        with override_settings(INVITES_REQUIRED=True, GOOGLE_OAUTH_CLIENT_ID='client-123.apps.googleusercontent.com'):
+            response = self.client.get('/api/auth/config/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.data,
+            {'invites_required': True, 'google_client_id': 'client-123.apps.googleusercontent.com'},
+        )
+
     def test_register_returns_201(self):
         response = self.client.post('/api/auth/register/', {
             'email': 'new@example.com',

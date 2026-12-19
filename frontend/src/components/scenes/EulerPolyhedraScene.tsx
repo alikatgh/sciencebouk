@@ -237,8 +237,15 @@ function project(v: Vec3, cx: number, cy: number, scale: number): [number, numbe
   return [cx + v[0] * scale * perspective, cy + v[1] * scale * perspective]
 }
 
-const FACE_COLORS = ["#dbeafe", "#e0f2fe", "#cffafe", "#d1fae5", "#fef3c7", "#fce7f3",
-  "#ede9fe", "#f1f5f9", "#e8d5b7", "#d4e8d0", "#f0d0d0", "#c8daf0"]
+const FACE_COLORS_LIGHT = [
+  "#dbeafe", "#e0f2fe", "#cffafe", "#d1fae5", "#ede9fe", "#e0e7ff",
+  "#bae6fd", "#ccfbf1", "#ddd6fe", "#bfdbfe", "#c7d2fe", "#a5f3fc",
+]
+
+const FACE_COLORS_DARK = [
+  "#1e3a8a", "#1d4ed8", "#0f766e", "#3730a3", "#1e40af", "#0369a1",
+  "#312e81", "#155e75", "#1e3a5f", "#1d4ed8", "#0e7490", "#2563eb",
+]
 
 const teachingVariables: Variable[] = [
   { name: 'V', symbol: 'V', latex: 'V', value: 8, min: 4, max: 20, step: 1, color: VAR_COLORS.primary, constant: true, description: 'Vertices (corners)' },
@@ -335,14 +342,12 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
   const matchingIdx = solids.findIndex((solid) => solid.V === counts.V && solid.E === counts.E && solid.F === counts.F)
   const selectedIdxRef = useRef(matchingIdx >= 0 ? matchingIdx : 1)
   const [selectedIdx, setSelectedIdx] = useState(selectedIdxRef.current)
-  const angleRef = useRef(0)
-  const angleXRef = useRef(0.3)
+  const angleRef = useRef(0.55)
+  const angleXRef = useRef(0.32)
   const autoRotateRef = useRef(true)
   const rafRef = useRef(0)
   const wRef = useRef(W)
   const hRef = useRef(H)
-  // Shared running flag in a ref so cleanup can stop a stale animation frame
-  // even if it fires after the effect has already returned its cleanup function.
   const runningRef = useRef(false)
 
   // Retry, Replay and presets restore the parent counts. Reflect a complete
@@ -353,15 +358,28 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
     setSelectedIdx(matchingIdx)
   }, [matchingIdx])
 
+  const handleSelectSolid = (index: number) => {
+    if (selectedIdxRef.current === index) return
+    selectedIdxRef.current = index
+    setSelectedIdx(index)
+    const solid = solids[index]
+    onUpdateVarsRef.current('V', solid.V)
+    onUpdateVarsRef.current('E', solid.E)
+    onUpdateVarsRef.current('F', solid.F)
+    if (solid.name === "Cube") onActionRef.current('select-cube')
+  }
+
   // Setup -- rebuilds on resize
   useEffect(() => {
     const container = containerRef.current
     if (!container || W < 100 || H < 100) return
-    const compact = W < 480 || H < 420
-    const ultraCompact = W < 390 || H < 360
+    const compact = W < 480 || H < 360
+    const ultraCompact = W < 380 || H < 310
     wRef.current = W
     hRef.current = H
     select(container).select("svg").remove()
+
+    const pal = readScenePalette(container)
 
     const svg = select(container)
       .append("svg")
@@ -379,58 +397,25 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
       .style("cursor", "grab").style("touch-action", "none")
     gRef.current = g
 
-    // Shape selector buttons (these are D3 elements, not React)
-    const btnW = ultraCompact ? Math.min(92, Math.floor(W * 0.135)) : compact ? Math.min(116, Math.floor(W * 0.17)) : Math.min(160, Math.floor(W * 0.22))
-    const btnH = ultraCompact ? 28 : compact ? 32 : 36
-    for (let i = 0; i < solids.length; i++) {
-      const bx = W * 0.04
-      const by = H * 0.07 + i * (compact ? H * 0.085 : H * 0.1)
-      const btnG = svg.append("g").attr("class", `solid-choice-${i}`).style("cursor", "pointer")
-        .attr("role", "button").attr("tabindex", 0).attr("aria-label", `Select ${solids[i].name}`)
-      btnG.append("rect")
-        .attr("class", `btn-bg-${i}`)
-        .attr("x", bx).attr("y", by).attr("width", btnW).attr("height", btnH)
-        .attr("rx", 10)
-      btnG.append("text")
-        .attr("class", `btn-txt-${i}`)
-        .attr("x", bx + btnW / 2).attr("y", by + (compact ? 21 : 24)).attr("text-anchor", "middle")
-        .attr("font-size", ultraCompact ? 11 : compact ? 13 : 15).attr("font-family", F)
-        .text(ultraCompact ? tinySolidName(solids[i].name) : compact ? shortSolidName(solids[i].name) : solids[i].name)
-      const selectSolid = () => {
-        if (selectedIdxRef.current === i) return
-        selectedIdxRef.current = i
-        setSelectedIdx(i)
-        const solid = solids[i]
-        onUpdateVarsRef.current('V', solid.V)
-        onUpdateVarsRef.current('E', solid.E)
-        onUpdateVarsRef.current('F', solid.F)
-        if (solid.name === "Cube") onActionRef.current('select-cube')
-      }
-      btnG.on("click", selectSolid)
-        .on("keydown", (event: KeyboardEvent) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault()
-            selectSolid()
-          }
-        })
-    }
-
     // Wireframe group for faces, edges, vertices
     g.append("g").attr("class", "faces-group")
     g.append("g").attr("class", "edges-group")
     g.append("g").attr("class", "verts-group")
 
-    // Keep the roomy rotation target behind the actual marks so faces,
-    // edges, vertices and their labels remain direct rotation targets.
+    // Roomy rotation target behind the actual marks so faces, edges, vertices,
+    // and readouts all stay direct rotation targets.
     g.insert("rect", ":first-child").attr("class", "rotation-hit-area")
-      .attr("x", W * 0.35).attr("y", H * 0.05)
-      .attr("width", W * 0.55).attr("height", H * 0.85)
+      .attr("x", 0).attr("y", 0)
+      .attr("width", W).attr("height", H)
       .attr("fill", "transparent")
       .style("cursor", "grab")
 
     const rotateDrag = drag<SVGGElement, unknown>()
       .on("start", function () {
         select(this).style("cursor", "grabbing")
+        if (document.activeElement === this) {
+          this.blur()
+        }
         autoRotateRef.current = false
       })
       .on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => {
@@ -443,69 +428,81 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
         autoRotateRef.current = true
       })
 
-    g.call(rotateDrag).on("keydown", (event: KeyboardEvent) => {
-      const offsets: Record<string, [number, number]> = {
-        ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15],
-      }
-      const offset = offsets[event.key]
-      if (!offset) return
-      event.preventDefault()
-      angleRef.current += offset[0]
-      angleXRef.current += offset[1]
-      autoRotateRef.current = false
-      renderWireframe()
-    })
+    g.call(rotateDrag)
+      .on("pointerdown", function (event: PointerEvent) {
+        if (event.pointerType !== "mouse" && event.pointerType !== "touch") return
+        // Prevent browser focus rectangle around the entire SVG group on pointer interaction.
+        event.preventDefault()
+      })
+      .on("keydown", (event: KeyboardEvent) => {
+        const offsets: Record<string, [number, number]> = {
+          ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.15], ArrowDown: [0, 0.15],
+        }
+        const offset = offsets[event.key]
+        if (!offset) return
+        event.preventDefault()
+        angleRef.current += offset[0]
+        angleXRef.current += offset[1]
+        autoRotateRef.current = false
+        renderWireframe()
+      })
 
-    // V, E, F info panel
-    const ipX = W * 0.04
-    const ipY = compact ? H * 0.62 : H * 0.6
-    const ipW = ultraCompact ? W * 0.18 : compact ? W * 0.16 : W * 0.18
-    const ipH = compact ? H * 0.29 : H * 0.34
-    g.append("rect").attr("class", "info-bg").attr("x", ipX).attr("y", ipY).attr("width", ipW)
-      .attr("height", ipH).attr("rx", 12).attr("fill", "var(--scene-control)").attr("fill-opacity", 0.94)
-      .attr("stroke", "var(--scene-control-stroke)").attr("stroke-width", 1.5)
+    // Compact V, E, F readout card in the bottom-left corner
+    const ipW = ultraCompact ? 116 : compact ? 136 : 168
+    const ipH = ultraCompact ? 112 : compact ? 126 : 146
+    const ipX = ultraCompact ? 12 : 20
+    const ipY = Math.max(12, H - ipH - (ultraCompact ? 12 : 20))
+    g.append("rect").attr("class", "info-bg")
+      .attr("x", ipX).attr("y", ipY).attr("width", ipW).attr("height", ipH)
+      .attr("rx", 14)
+      .attr("fill", pal.surfaceSubtle).attr("fill-opacity", 0.96)
+      .attr("stroke", pal.hair).attr("stroke-width", 1.25)
 
-    g.append("text").attr("class", "v-label").attr("x", ipX + 20).attr("y", ipY + 30)
-      .attr("font-size", ultraCompact ? 15 : compact ? 17 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.primary)
-    g.append("text").attr("class", "e-label").attr("x", ipX + 20).attr("y", ipY + 58)
-      .attr("font-size", ultraCompact ? 15 : compact ? 17 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.secondary)
-    g.append("text").attr("class", "f-label").attr("x", ipX + 20).attr("y", ipY + 86)
-      .attr("font-size", ultraCompact ? 15 : compact ? 17 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.tertiary)
+    const metricX = ipX + (ultraCompact ? 12 : 16)
+    const metricSize = ultraCompact ? 13 : compact ? 14 : 16
+    const rowStep = ultraCompact ? 20 : compact ? 22 : 25
+    const rowTop = ipY + (ultraCompact ? 22 : 26)
+    g.append("text").attr("class", "v-label").attr("x", metricX).attr("y", rowTop)
+      .attr("font-size", metricSize).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.primary)
+    g.append("text").attr("class", "e-label").attr("x", metricX).attr("y", rowTop + rowStep)
+      .attr("font-size", metricSize).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.secondary)
+    g.append("text").attr("class", "f-label").attr("x", metricX).attr("y", rowTop + rowStep * 2)
+      .attr("font-size", metricSize).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.tertiary)
 
-    g.append("line").attr("class", "info-divider").attr("x1", ipX + 10).attr("y1", ipY + 100).attr("x2", ipX + ipW - 10).attr("y2", ipY + 100)
-      .attr("stroke", "var(--scene-hair)").attr("stroke-width", 1)
-    g.append("text").attr("class", "euler-result").attr("x", ipX + ipW / 2).attr("y", ipY + 126).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 14 : compact ? 16 : 20).attr("font-family", F).attr("font-weight", 800).attr("fill", "var(--scene-ink)")
-    g.append("text").attr("class", "euler-formula-label").attr("x", ipX + ipW / 2).attr("y", ipY + 146).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 10 : compact ? 11 : 13).attr("font-family", F).attr("font-weight", 600).attr("fill", "var(--scene-muted)")
-      .text(ultraCompact ? "= 2" : compact ? "V-E+F=2" : "V - E + F = 2")
+    const dividerY = rowTop + rowStep * 2 + (ultraCompact ? 10 : 13)
+    g.append("line").attr("class", "info-divider")
+      .attr("x1", ipX + 12).attr("y1", dividerY).attr("x2", ipX + ipW - 12).attr("y2", dividerY)
+      .attr("stroke", pal.hair).attr("stroke-width", 1)
+    g.append("text").attr("class", "euler-result").attr("x", ipX + ipW / 2).attr("y", dividerY + (ultraCompact ? 19 : 23))
+      .attr("text-anchor", "middle")
+      .attr("font-size", ultraCompact ? 13 : compact ? 15 : 17).attr("font-family", F).attr("font-weight", 800).attr("fill", pal.ink)
+    g.append("text").attr("class", "euler-formula-label").attr("x", ipX + ipW / 2).attr("y", dividerY + (ultraCompact ? 34 : 40))
+      .attr("text-anchor", "middle")
+      .attr("font-size", ultraCompact ? 10 : 11).attr("font-family", F).attr("font-weight", 600).attr("fill", pal.muted)
+      .text(ultraCompact ? "V-E+F=2" : "V - E + F = 2")
 
-    // Shape name
-    g.append("text").attr("class", "shape-name").attr("x", W * 0.6).attr("y", H - 36).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 16 : compact ? 18 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", "var(--scene-ink)")
+    // Shape name + drag hint aligned beneath the polyhedron center
+    const labelCenterX = compact ? Math.max(ipX + ipW + 44, W * 0.62) : W * 0.56
+    g.append("text").attr("class", "shape-name").attr("x", labelCenterX).attr("y", H - 34).attr("text-anchor", "middle")
+      .attr("font-size", ultraCompact ? 15 : compact ? 17 : 19).attr("font-family", F).attr("font-weight", 700).attr("fill", pal.ink)
 
-    // Drag hint
-    g.append("text").attr("x", W * 0.6).attr("y", H - 12).attr("text-anchor", "middle")
-      .attr("font-size", 13).attr("font-family", F).attr("fill", "var(--scene-muted)").attr("opacity", 0.75)
-      .text(ultraCompact ? "Rotate" : compact ? "Drag to rotate" : "Drag the shape to rotate it in 3D")
+    g.append("text").attr("class", "drag-hint").attr("x", labelCenterX).attr("y", H - 14).attr("text-anchor", "middle")
+      .attr("font-size", 12).attr("font-family", F).attr("fill", pal.muted)
+      .text(ultraCompact ? "Drag to rotate" : "Drag anywhere to rotate in 3D")
 
-    // Stop any previously running animation loop before starting a new one.
-    // runningRef is shared across renders, so a stale rAF callback checks it
-    // and exits even if it fires in the brief window before cancelAnimationFrame
-    // takes effect (possible when the browser coalesces multiple rAF handles).
     runningRef.current = false
     cancelAnimationFrame(rafRef.current)
 
-    // Animation loop
     runningRef.current = true
     const animate = () => {
       if (!runningRef.current) return
       if (autoRotateRef.current) {
-        angleRef.current += 0.008
+        angleRef.current += 0.007
       }
       renderWireframe()
       rafRef.current = requestAnimationFrame(animate)
     }
+    renderWireframe()
     rafRef.current = requestAnimationFrame(animate)
 
     return () => {
@@ -523,40 +520,31 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
     onUpdateVarsRef.current('F', solid.F, { source: 'system' })
   }, [])
 
-  // Shape changes write readouts in the learner handler above; this effect only paints selection.
+  // Repaint immediately when solid selection changes.
   useEffect(() => {
-    const svg = svgSelRef.current
-    if (!svg) return
-
-    const pal = containerRef.current ? readScenePalette(containerRef.current) : null
-    for (let i = 0; i < solids.length; i++) {
-      const isSelected = i === selectedIdx
-      svg.select(`.solid-choice-${i}`).attr("aria-pressed", String(isSelected))
-      svg.select(`.btn-bg-${i}`)
-        .attr("fill", isSelected ? "#315cdd" : (pal?.control ?? "var(--scene-control)"))
-        .attr("stroke", isSelected ? "#315cdd" : (pal?.controlStroke ?? "var(--scene-control-stroke)"))
-        .attr("stroke-width", 2)
-      svg.select(`.btn-txt-${i}`)
-        .attr("font-weight", isSelected ? 700 : 500)
-        .attr("fill", isSelected ? "#ffffff" : (pal?.ink ?? "var(--scene-ink)"))
-    }
-  }, [selectedIdx, W, H])
+    renderWireframe()
+  }, [selectedIdx])
 
   function renderWireframe() {
     const g = gRef.current
-    if (!g) return
+    const container = containerRef.current
+    if (!g || !container) return
 
     const idx = selectedIdxRef.current
     const solid = solids[idx]
     const angle = angleRef.current
     const W = wRef.current
     const H = hRef.current
-    const compact = W < 480 || H < 420
-    const ultraCompact = W < 390 || H < 360
-    const cx = W * 0.6
-    const cy = H * 0.45
-    const baseScale = Math.min(W, H) * 0.22
-    const scale = idx === 0 ? baseScale : idx === 3 ? baseScale * 0.75 : idx === 4 ? baseScale * 0.7 : baseScale * 0.9
+    const compact = W < 480 || H < 360
+    const ultraCompact = W < 380 || H < 310
+    const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+    const pal = readScenePalette(container)
+    const facePalette = isDark ? FACE_COLORS_DARK : FACE_COLORS_LIGHT
+
+    const cx = compact ? Math.max(W * 0.6, 175) : W * 0.56
+    const cy = H * 0.44
+    const baseScale = Math.min(W * 0.52, H * 0.58) * 0.48
+    const scale = idx === 0 ? baseScale * 1.05 : idx === 3 ? baseScale * 0.78 : idx === 4 ? baseScale * 0.72 : baseScale * 0.94
 
     const rotated = solid.vertices.map(v => {
       let r = rotateY(v, angle)
@@ -566,7 +554,7 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
 
     const projected = rotated.map(v => project(v, cx, cy, scale))
 
-    // Sort faces by depth
+    // Sort faces by depth (back-to-front)
     const sortedFaces = [...solid.faces]
       .filter(f => f.length >= 3)
       .map((face, i) => {
@@ -574,17 +562,20 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
         for (const vi of face) depthSum += rotated[vi][2]
         return { face, depth: depthSum / face.length, idx: i }
       })
-      .sort((a, b) => a.depth - b.depth)
+      .sort((a, b) => b.depth - a.depth)
 
-    // Faces
+    // Faces with subtle depth shading
     const faceSel = g.select(".faces-group").selectAll<SVGPolygonElement, typeof sortedFaces[0]>("polygon")
       .data(sortedFaces, d => `${d.idx}`)
     faceSel.exit().remove()
     faceSel.enter().append("polygon").merge(faceSel)
       .attr("points", d => d.face.map(vi => `${projected[vi][0]},${projected[vi][1]}`).join(" "))
-      .attr("fill", d => FACE_COLORS[d.idx % FACE_COLORS.length])
-      .attr("fill-opacity", 0.5)
-      .attr("stroke", "#94a3b8")
+      .attr("fill", d => facePalette[d.idx % facePalette.length])
+      .attr("fill-opacity", d => {
+        const depthNorm = Math.max(0, Math.min(1, (1.5 - d.depth) / 3))
+        return isDark ? 0.24 + depthNorm * 0.24 : 0.45 + depthNorm * 0.28
+      })
+      .attr("stroke", isDark ? "rgba(148, 163, 184, 0.28)" : "rgba(100, 116, 139, 0.35)")
       .attr("stroke-width", 1)
 
     // Edges
@@ -596,8 +587,9 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
       .attr("y1", d => projected[d[0]][1])
       .attr("x2", d => projected[d[1]][0])
       .attr("y2", d => projected[d[1]][1])
-      .attr("stroke", "var(--scene-ink)")
-      .attr("stroke-width", 2.5)
+      .attr("stroke", isDark ? "#cbd5e1" : pal.ink)
+      .attr("stroke-opacity", isDark ? 0.85 : 0.9)
+      .attr("stroke-width", isDark ? 2 : 2.2)
       .attr("stroke-linecap", "round")
 
     // Vertices
@@ -607,23 +599,53 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
     vertSel.enter().append("circle").merge(vertSel)
       .attr("cx", d => d[0])
       .attr("cy", d => d[1])
-      .attr("r", ultraCompact ? 3 : 4)
-      .attr("fill", "#3b82f6")
-      .attr("stroke", "var(--scene-surface)")
+      .attr("r", ultraCompact ? 3.5 : 4.5)
+      .attr("fill", isDark ? "#60a5fa" : "#2c55d4")
+      .attr("stroke", pal.surface)
       .attr("stroke-width", 2)
 
     // Info
-    g.select(".v-label").text(ultraCompact ? `V${solid.V}` : `V = ${solid.V}`)
-    g.select(".e-label").text(ultraCompact ? `E${solid.E}` : `E = ${solid.E}`)
-    g.select(".f-label").text(ultraCompact ? `F${solid.F}` : `F = ${solid.F}`)
-    g.select(".euler-result").text(ultraCompact ? `${solid.V}-${solid.E}+${solid.F}` : compact ? `${solid.V}-${solid.E}+${solid.F}=2` : `${solid.V} - ${solid.E} + ${solid.F} = 2`)
+    g.select(".v-label").text(ultraCompact ? `V = ${solid.V}` : `V = ${solid.V}`)
+    g.select(".e-label").text(ultraCompact ? `E = ${solid.E}` : `E = ${solid.E}`)
+    g.select(".f-label").text(ultraCompact ? `F = ${solid.F}` : `F = ${solid.F}`)
+    g.select(".euler-result").text(`${solid.V} - ${solid.E} + ${solid.F} = 2`)
     g.select(".shape-name").text(ultraCompact ? tinySolidName(solid.name) : compact ? shortSolidName(solid.name) : solid.name)
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={SCENE_STAGE_CLASS}
-    />
+    <div className={`${SCENE_STAGE_CLASS} flex flex-col`}>
+      <div
+        className="flex flex-wrap items-center gap-1.5 border-b border-[var(--studio-line)] bg-[var(--studio-surface-subtle)]/70 px-3 py-2.5 pr-44"
+        role="group"
+        aria-label="Choose a Platonic solid"
+      >
+        {solids.map((solid, i) => {
+          const isSelected = i === selectedIdx
+          return (
+            <button
+              key={solid.name}
+              type="button"
+              aria-label={`Select ${solid.name}`}
+              aria-pressed={isSelected}
+              onClick={() => handleSelectSolid(i)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault()
+                  handleSelectSolid(i)
+                }
+              }}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                isSelected
+                  ? "bg-ocean text-white shadow-sm"
+                  : "border border-[var(--studio-line)] bg-[var(--studio-control)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-ink)]"
+              }`}
+            >
+              {solid.name}
+            </button>
+          )
+        })}
+      </div>
+      <div ref={containerRef} className="min-h-0 flex-1" />
+    </div>
   )
 }

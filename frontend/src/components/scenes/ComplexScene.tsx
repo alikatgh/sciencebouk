@@ -272,7 +272,7 @@ function D3ComplexVisual({ a, b, onVarChange, highlightedVar, onHighlight }: D3C
         .attr("data-scene-drag", "native").attr("data-drag-variable", "a").attr("data-drag-variable-y", "b").attr("aria-label", "Complex point: drag horizontally for the real part and vertically for the imaginary part")
       ptG.append("circle").attr("class", "point-hit").attr("r", 44).attr("fill", "transparent")
       ptG.append("circle").attr("class", "point-dot").attr("r", 10)
-        .attr("fill", "#5a79ff").attr("stroke", "white").attr("stroke-width", 3)
+        .attr("fill", "#5a79ff").attr("stroke", pal.surface).attr("stroke-width", 3)
 
       // Point label
       g.append("text").attr("class", "point-label")
@@ -284,7 +284,7 @@ function D3ComplexVisual({ a, b, onVarChange, highlightedVar, onHighlight }: D3C
         const infoX = W * 0.73
         const infoTxtX = infoX + 18
         g.append("rect").attr("x", infoX).attr("y", H * 0.07).attr("width", W * 0.24).attr("height", H * 0.41).attr("rx", 14)
-          .attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+          .attr("fill", pal.surfaceSubtle).attr("stroke", pal.hair).attr("stroke-width", 1.5)
         g.append("text").attr("x", infoTxtX).attr("y", H * 0.13)
           .attr("font-size", 17).attr("fill", pal.ink).attr("font-weight", 700).attr("font-family", F)
           .text(sceneCopy.ui.infoPanel.title)
@@ -343,9 +343,9 @@ function D3ComplexVisual({ a, b, onVarChange, highlightedVar, onHighlight }: D3C
         const bg = g.append("g").attr("class", btnClasses[i]).style("cursor", "pointer")
           .attr("transform", `translate(${bx}, ${H - 38})`)
         bg.append("rect").attr("width", bw).attr("height", 26).attr("rx", 13)
-          .attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+          .attr("fill", pal.control).attr("stroke", pal.controlStroke).attr("stroke-width", 1.5)
         bg.append("text").attr("x", bw / 2).attr("y", 17).attr("text-anchor", "middle")
-          .attr("font-size", btnFontSize).attr("font-family", F).attr("font-weight", 600).attr("fill", "#4f73ff")
+          .attr("font-size", btnFontSize).attr("font-family", F).attr("font-weight", 600).attr("fill", "var(--studio-accent)")
           .text(btnLabels[i])
         bx += bw + btnGap
       }

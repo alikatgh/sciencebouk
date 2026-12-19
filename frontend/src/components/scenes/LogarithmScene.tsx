@@ -279,16 +279,16 @@ function D3LogarithmVisual({ xVal, yVal, onVarChange }: D3LogarithmVisualProps):
       // Curve title
       g.append("text")
         .attr("x", (curveLeft + curveRight) / 2).attr("y", curveTop - H * 0.028)
-        .attr("text-anchor", "middle").attr("font-size", fontSize).attr("font-family", F).attr("font-weight", 600).attr("fill", "#475569")
+        .attr("text-anchor", "middle").attr("font-size", fontSize).attr("font-family", F).attr("font-weight", 600).attr("fill", pal.muted)
         .text(ultraCompact ? "log(x)" : compact ? "log\u2081\u2080(x)" : "y = log\u2081\u2080(x)")
 
       // Axes
       g.append("line")
         .attr("x1", curveLeft).attr("y1", cyScale(0)).attr("x2", curveRight).attr("y2", cyScale(0))
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 1.5)
+        .attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("line")
         .attr("x1", cxScale(1)).attr("y1", curveTop).attr("x2", cxScale(1)).attr("y2", curveBottom)
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 1.5)
+        .attr("stroke", pal.hair).attr("stroke-width", 1.5)
 
       // Tick labels
       ;(ultraCompact ? [1, 100] : compact ? [1, 10, 100] : [1, 10, 50, 100]).forEach(v => {
@@ -327,7 +327,7 @@ function D3LogarithmVisual({ xVal, yVal, onVarChange }: D3LogarithmVisualProps):
         .attr("data-scene-drag", "native").attr("data-drag-variable", "x").attr("aria-label", "First number x on the logarithm curve")
       curveDotGroup.append("circle").attr("r", 22).attr("fill", "transparent")
       curveDotGroup.append("circle").attr("class", "curve-dot").attr("r", 6)
-        .attr("fill", "#6585ff").attr("stroke", "white").attr("stroke-width", 2)
+        .attr("fill", "#6585ff").attr("stroke", pal.surface).attr("stroke-width", 2)
 
       // --- Values panel ---
       const panelX = curveLeft
@@ -336,7 +336,7 @@ function D3LogarithmVisual({ xVal, yVal, onVarChange }: D3LogarithmVisualProps):
       const panelH = Math.min(H * 0.28, H - panelY - 10)
       g.append("rect")
         .attr("x", panelX).attr("y", panelY).attr("width", panelW).attr("height", panelH)
-        .attr("rx", 12).attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("rx", 12).attr("fill", pal.surfaceSubtle).attr("stroke", pal.hair).attr("stroke-width", 1.5)
 
       const panelPad = W * 0.02
       g.append("text")

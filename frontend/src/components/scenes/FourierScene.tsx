@@ -258,7 +258,7 @@ function D3FourierVisual({ a1, a2, a3, a4, highlightedVar, onHighlight, onVarCha
       g.append("line")
         .attr("x1", plotLeft).attr("y1", (compositeTop + compositeBottom) / 2)
         .attr("x2", plotRight).attr("y2", (compositeTop + compositeBottom) / 2)
-        .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+        .attr("stroke", pal.hair).attr("stroke-width", 1)
 
       // Composite path
       g.append("path").attr("class", "composite-path")
@@ -280,7 +280,7 @@ function D3FourierVisual({ a1, a2, a3, a4, highlightedVar, onHighlight, onVarCha
         // Zero line
         g.append("line")
           .attr("x1", plotLeft).attr("y1", yMid).attr("x2", plotRight).attr("y2", yMid)
-          .attr("stroke", "#f1f5f9").attr("stroke-width", 1)
+          .attr("stroke", pal.grid).attr("stroke-width", 1)
 
         // Waveform path
         const harmonicCurve = g.append("g").attr("class", `harmonic-curve-${i}`)
@@ -363,7 +363,7 @@ function D3FourierVisual({ a1, a2, a3, a4, highlightedVar, onHighlight, onVarCha
         // Visible handle circle
         handleG.append("circle").attr("class", `spectrum-knob-${i}`)
           .attr("cx", bx + spectrumBarW / 2).attr("r", 7)
-          .attr("fill", "white").attr("stroke", HARMONIC_COLORS[i]).attr("stroke-width", 2.5)
+          .attr("fill", pal.surface).attr("stroke", HARMONIC_COLORS[i]).attr("stroke-width", 2.5)
 
         // D3 drag — updates SVG directly, syncs React only on end
         const barDrag = drag<SVGGElement, unknown>()
@@ -410,9 +410,9 @@ function D3FourierVisual({ a1, a2, a3, a4, highlightedVar, onHighlight, onVarCha
         .attr("role", "button").attr("tabindex", 0).attr("aria-label", "Play or pause Fourier animation")
         .attr("transform", `translate(${W - (compact ? 84 : 100)}, ${H - 38})`)
       btnG.append("rect").attr("class", "play-btn-bg").attr("width", compact ? 64 : 80).attr("height", 26).attr("rx", 13)
-        .attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("fill", pal.control).attr("stroke", pal.controlStroke).attr("stroke-width", 1.5)
       btnG.append("text").attr("class", "play-btn-text").attr("x", compact ? 32 : 40).attr("y", 17).attr("text-anchor", "middle")
-        .attr("font-size", 12).attr("font-family", F).attr("font-weight", 600).attr("fill", "#64748b")
+        .attr("font-size", 12).attr("font-family", F).attr("font-weight", 600).attr("fill", pal.muted)
         .text(compact ? sceneCopy.ui.playButton.compactPlaying : sceneCopy.ui.playButton.fullPlaying)
       const togglePlayback = () => {
         playingRef.current = !playingRef.current
@@ -482,10 +482,10 @@ function D3FourierVisual({ a1, a2, a3, a4, highlightedVar, onHighlight, onVarCha
       function updatePlayButton() {
         const playing = playingRef.current
         g.select(".play-btn-bg")
-          .attr("fill", playing ? "#4f73ff" : "white")
-          .attr("stroke", playing ? "#4f73ff" : "#e2e8f0")
+          .attr("fill", playing ? "#4f73ff" : pal.control)
+          .attr("stroke", playing ? "#4f73ff" : pal.controlStroke)
         g.select(".play-btn-text")
-          .attr("fill", playing ? "white" : "#64748b")
+          .attr("fill", playing ? "#ffffff" : pal.muted)
           .text(
             ultraCompact || compact
               ? (playing ? sceneCopy.ui.playButton.compactPlaying : sceneCopy.ui.playButton.compactPaused)

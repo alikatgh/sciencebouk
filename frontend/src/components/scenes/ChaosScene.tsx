@@ -223,8 +223,8 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
       <div className="flex h-full flex-col">
         {/* Header with clickable badges */}
         <div className={`flex flex-wrap items-center ${compact ? "gap-1.5 px-3 pt-2.5" : "gap-2 px-4 pt-3"}`}>
-          <span data-drag-variable="r" aria-label="Growth rate in the bifurcation diagram" className={`${compact ? "text-xs" : "text-sm"} font-bold text-ink`}>{ultraCompact ? "Chaos map" : compact ? "Bifurcation" : "Bifurcation Diagram"}</span>
-          <span data-drag-variable="r" aria-label="Period controlled by growth rate" className={`rounded-lg border border-slate-200 bg-white ${compact ? "px-2 py-1 text-[11px]" : "px-3 py-1 text-xs"} font-bold text-ink dark:border-slate-600 dark:bg-slate-700`}>
+          <span data-drag-variable="r" aria-label="Growth rate in the bifurcation diagram" className={`${compact ? "text-xs" : "text-sm"} font-bold text-[var(--studio-ink)]`}>{ultraCompact ? "Chaos map" : compact ? "Bifurcation" : "Bifurcation Diagram"}</span>
+          <span data-drag-variable="r" aria-label="Period controlled by growth rate" className={`rounded-lg border border-[var(--studio-line)] bg-[var(--studio-control)] ${compact ? "px-2 py-1 text-[11px]" : "px-3 py-1 text-xs"} font-bold text-[var(--studio-ink)]`}>
             {ultraCompact ? compactPeriodText.replace(" stable", "") : compact ? compactPeriodText : periodText}
           </span>
           {editingVar === "r" ? (
@@ -332,7 +332,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
         {/* Time series -- bottom half */}
         <div className="min-h-0 flex-1 border-t border-slate-100 dark:border-slate-700" style={{ minHeight: 200 }}>
           <div className={`${compact ? "px-3 pt-1.5" : "px-4 pt-1"}`}>
-            <span data-drag-variable="r" data-drag-variable-y="x0" aria-label="Time-series growth rate horizontally and initial population vertically" className={`${compact ? "text-xs" : "text-sm"} font-bold text-ink`}>{ultraCompact ? "t-series" : compact ? "Series" : "Time Series"}</span>
+            <span data-drag-variable="r" data-drag-variable-y="x0" aria-label="Time-series growth rate horizontally and initial population vertically" className={`${compact ? "text-xs" : "text-sm"} font-bold text-[var(--studio-ink)]`}>{ultraCompact ? "t-series" : compact ? "Series" : "Time Series"}</span>
           </div>
           <div ref={timeFrame.containerRef} className="h-[85%] min-h-0">
             <svg width={timeFrame.width} height={timeFrame.height} viewBox={`0 0 ${timeFrame.width} ${timeFrame.height}`}>

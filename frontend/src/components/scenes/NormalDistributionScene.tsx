@@ -200,7 +200,7 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
                 x2={frame.xScale(tick)}
                 y1={frame.plotTop}
                 y2={frame.plotBottom}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -211,7 +211,7 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
                 x2={frame.plotRight}
                 y1={frame.yScale(tick)}
                 y2={frame.yScale(tick)}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -219,8 +219,8 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
             <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="var(--scene-hair)" />
             <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="var(--scene-hair)" />
 
-            {shade3Path && <path data-drag-variable="sigma" aria-label="Adjust three standard deviation region" d={shade3Path} fill="#dbeafe" opacity={0.3} />}
-            {shade2Path && <path data-drag-variable="sigma" aria-label="Adjust two standard deviation region" d={shade2Path} fill="#93c5fd" opacity={0.3} />}
+            {shade3Path && <path data-drag-variable="sigma" aria-label="Adjust three standard deviation region" d={shade3Path} fill={VAR_COLORS.primary} opacity={0.1} />}
+            {shade2Path && <path data-drag-variable="sigma" aria-label="Adjust two standard deviation region" d={shade2Path} fill={VAR_COLORS.primary} opacity={0.17} />}
             {shade1Path && <path data-drag-variable="sigma" aria-label="Adjust one standard deviation region" d={shade1Path} fill={VAR_COLORS.primary} opacity={0.25} />}
             <g data-drag-variable="mu" aria-label="Move bell curve center">
               <path d={curvePath} fill="none" stroke="transparent" strokeWidth={22} />

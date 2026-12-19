@@ -18,6 +18,12 @@ Global rules: `~/.claude/CLAUDE.md`.
 
 ---
 
+### 2026-12-19 — Auth signup blocked by hardcoded invite gate, unstyled auth/Euler screens, and remaining light-only SVG cards
+- **Symptom:** `/signup` required an invite code even when `DJANGO_INVITES_REQUIRED=0` on prod; `/login` & `/signup` had no theme toggle, light-only SVG preview, and overflowed the viewport; `/equation/7` showed clunky SVG selector pills, a full-canvas blue focus ring on pointer click, and light-only faces; 9 other scenes still had white cards/pills/gridlines or `text-ink` without dark overrides.
+- **Cause:** `AuthPage` hardcoded `required` invite code instead of reading backend config and lacked semantic studio tokens; `<g class="polyhedron-rotation" tabindex="0">` matched `:focus-visible` on Chrome mouse clicks; `EntropyScene`, `CalculusScene`, `LogarithmScene`, `FourierScene`, `ComplexScene`, `NormalDistributionScene`, `ChaosScene`, `WaveScene`, and `MaxwellScene` retained literal `#fff`/`#f1f5f9`/`#cbd5e1` values.
+- **Fix:** Added public `GET /api/auth/config/` (`invites_required`, `google_client_id`); overhauled `AuthPage` (open email signup when invites disabled, theme-aware Google OAuth at top when configured, interactive `E=mc²` preview, `ThemeToggle`, `studio-shell` tokens); redesigned `EulerPolyhedraScene` with top HTML solid pills, theme-shaded 3D facets, compact V/E/F HUD, and pointer focus prevention; replaced remaining hardcoded colors across all 9 scenes and `Input`/`PageFrame`.
+- **Lesson:** Derive frontend auth gates from backend `/api/auth/config/` instead of hardcoding invite requirements, and audit every SVG `fill`/`stroke` literal (`#f1f5f9`, `white`, `rgba(255,255,255,...)`) after dark-mode rollout.
+
 ### 2026-12-19 — Dark/light mode surface clashes, hardcoded white scene controls, and missing header toggle
 - **Symptom:** Dark mode mixed `#020617` chrome/lesson holes with `#121e32` navy panels; D3 scenes (`WaveScene` Reset pill, `RelativityScene` cards/clocks, `GravityScene` force box, `PythagorasScene` triangle, `BlackScholesScene` Greeks button, SVG grids) rendered hardcoded white/dark colors and stayed stale on live theme toggles; `TopNav`/`EquationHeader` lacked a theme switch; `color-scheme` and pre-paint init were missing.
 - **Cause:** Scenes bypassed CSS theme tokens (`"white"`, `"#f1f5f9"`, `"#1e293b"`) and `readScenePalette` only ran on mount; shell components used hardcoded `dark:bg-slate-950` instead of semantic surface tokens.

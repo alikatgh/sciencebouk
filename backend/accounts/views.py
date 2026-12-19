@@ -31,6 +31,16 @@ class ThrottledTokenRefreshView(TokenRefreshView):
     throttle_scope = 'auth'
 
 
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def auth_config(request):
+    """Return public auth capabilities so the frontend matches server configuration."""
+    return Response({
+        'invites_required': bool(getattr(settings, 'INVITES_REQUIRED', False)),
+        'google_client_id': getattr(settings, 'GOOGLE_OAUTH_CLIENT_ID', '') or '',
+    })
+
+
 def verify_google_credential(credential: str, client_id: str) -> dict:
     from google.oauth2 import id_token as google_id_token
     from google.auth.transport import requests as google_requests

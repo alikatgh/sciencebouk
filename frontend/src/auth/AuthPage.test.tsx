@@ -18,6 +18,14 @@ vi.mock("./AuthContext", () => ({
 describe("AuthPage", () => {
   beforeEach(() => {
     vi.stubEnv("VITE_GOOGLE_CLIENT_ID", "test-google-client-id")
+    vi.stubEnv("VITE_INVITES_REQUIRED", "0")
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ invites_required: false, google_client_id: "" }),
+      }),
+    )
     authState.login.mockClear()
     authState.register.mockClear()
     authState.isAuthenticated = false
@@ -29,6 +37,7 @@ describe("AuthPage", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
 
@@ -46,6 +55,27 @@ describe("AuthPage", () => {
     expect(container.querySelector("[aria-hidden='true']")).not.toBeNull()
   })
 
+  it("allows open email signup without an invite code by default", async () => {
+    render(
+      <MemoryRouter initialEntries={["/signup"]}>
+        <Routes>
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+          <Route path="/" element={<div>Home target</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByLabelText("Invite code")).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "user@example.com" } })
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } })
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "password123" } })
+    fireEvent.submit(screen.getByRole("button", { name: /create free account/i }).closest("form")!)
+
+    await waitFor(() => {
+      expect(authState.register).toHaveBeenCalledWith("user@example.com", "password123", "")
+    })
+  })
+
   it("blocks signup when passwords do not match", async () => {
     render(
       <MemoryRouter initialEntries={["/signup"]}>
@@ -58,13 +88,21 @@ describe("AuthPage", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "user@example.com" } })
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } })
     fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "different123" } })
-    fireEvent.submit(screen.getByRole("button", { name: /create account/i }).closest("form")!)
+    fireEvent.submit(screen.getByRole("button", { name: /create free account/i }).closest("form")!)
 
     expect(await screen.findByText("Passwords do not match")).toBeInTheDocument()
     expect(authState.register).not.toHaveBeenCalled()
   })
 
-  it("passes the invite code when creating an account", async () => {
+  it("shows and submits the invite code when server auth config requires invites", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ invites_required: true, google_client_id: "" }),
+      }),
+    )
+
     render(
       <MemoryRouter initialEntries={["/signup"]}>
         <Routes>
@@ -74,11 +112,12 @@ describe("AuthPage", () => {
       </MemoryRouter>,
     )
 
+    const inviteInput = await screen.findByLabelText("Invite code")
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "user@example.com" } })
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password123" } })
-    fireEvent.change(screen.getByLabelText("Invite code"), { target: { value: "SCB-ABCD-EFGH-IJKL" } })
+    fireEvent.change(inviteInput, { target: { value: "SCB-ABCD-EFGH-IJKL" } })
     fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "password123" } })
-    fireEvent.submit(screen.getByRole("button", { name: /create account/i }).closest("form")!)
+    fireEvent.submit(screen.getByRole("button", { name: /create free account/i }).closest("form")!)
 
     await waitFor(() => {
       expect(authState.register).toHaveBeenCalledWith("user@example.com", "password123", "SCB-ABCD-EFGH-IJKL")

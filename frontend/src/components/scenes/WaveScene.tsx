@@ -243,7 +243,7 @@ function D3WaveVisual({ frequency, amplitude, wavelength, onVarChange, highlight
 
       // Wave 1 axis
       g.append("line").attr("x1", mx).attr("y1", wave1Y).attr("x2", W - mx).attr("y2", wave1Y)
-        .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+        .attr("stroke", pal.hair).attr("stroke-width", 1)
 
       // Wave 1 path
       const wave1G = g.append("g").attr("class", "wave1-control")
@@ -375,10 +375,10 @@ function D3WaveVisual({ frequency, amplitude, wavelength, onVarChange, highlight
       function updatePlayButton() {
         const playing = playingRef.current
         g.select(".play-btn-bg")
-          .attr("fill", playing ? "#ef4444" : "white")
-          .attr("stroke", playing ? "#ef4444" : "#e2e8f0")
+          .attr("fill", playing ? "#ef4444" : pal.control)
+          .attr("stroke", playing ? "#ef4444" : pal.controlStroke)
         g.select(".play-btn-text")
-          .attr("fill", playing ? "white" : "#64748b")
+          .attr("fill", playing ? "#ffffff" : pal.ink)
           .text(
             ultraCompact
               ? (playing ? sceneCopy.ui.playButton.ultraCompactPlaying : sceneCopy.ui.playButton.ultraCompactPaused)

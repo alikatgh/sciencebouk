@@ -616,6 +616,16 @@ a.flex:active {
   transition-duration: 0.01ms !important;
 }
 
+/* Keep Chrome/Safari autofill coherent with light and dark studio surfaces. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--studio-control) inset;
+  -webkit-text-fill-color: var(--studio-ink);
+  caret-color: var(--studio-ink);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 /* App-wide keyboard focus rings — outline-based so they never shift layout
    (state must not change geometry). Extends the slider focus style to every
    interactive control: buttons, links, chips, the favourite star, etc. */
@@ -627,6 +637,16 @@ summary:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* Prevent full-canvas SVG drag containers from flashing a neon border on mouse click
+   while keeping a subtle inset keyboard focus indicator. */
+.scene-interaction-surface svg [tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+.scene-interaction-surface svg [data-scene-drag="native"]:focus-visible {
+  outline: 1.5px solid var(--studio-accent);
+  outline-offset: -3px;
 }
 .high-contrast button:focus-visible,
 .high-contrast a:focus-visible,

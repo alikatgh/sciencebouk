@@ -229,9 +229,10 @@ function EntropyVisual({ temperature }: EntropyVisualProps): ReactElement {
           width={CHAMBER.width}
           height={CHAMBER.height}
           rx="42"
-          fill="rgba(255,255,255,0.68)"
-          stroke="rgba(148,163,184,0.22)"
-          strokeWidth="2"
+          fill="var(--scene-surface-subtle)"
+          fillOpacity={0.78}
+          stroke="var(--scene-hair)"
+          strokeWidth="1.75"
         />
 
         {!ultraCompact && Array.from({ length: GRID_ROWS }).map((_, row) => {
@@ -310,7 +311,7 @@ function EntropyVisual({ temperature }: EntropyVisualProps): ReactElement {
               cy={particle.y}
               r={ultraCompact ? PARTICLE_RADIUS - 1.5 : PARTICLE_RADIUS}
               fill={PARTICLE_COLORS[particle.group]}
-              stroke="rgba(255,255,255,0.95)"
+              stroke="var(--scene-surface)"
               strokeWidth={compact ? "2" : "2.5"}
             />
           </g>

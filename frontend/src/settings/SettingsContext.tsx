@@ -111,6 +111,10 @@ export function useSettings(): SettingsContextValue {
   return ctx
 }
 
+export function useOptionalSettings(): SettingsContextValue | null {
+  return useContext(SettingsContext)
+}
+
 function load(): Settings {
   if (typeof localStorage === "undefined") return { ...DEFAULTS }
 

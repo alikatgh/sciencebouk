@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     LoginView,
     ThrottledTokenRefreshView,
+    auth_config,
     me,
     register,
     google_auth,
@@ -12,6 +13,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path('config/', auth_config, name='auth-config'),
     path('register/', register, name='auth-register'),
     path('google/', google_auth, name='auth-google'),
     path('login/', LoginView.as_view(), name='auth-login'),
