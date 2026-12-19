@@ -262,7 +262,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
                 x2={bifurcationFrame.xScale(tick)}
                 y1={bifurcationFrame.plotTop}
                 y2={bifurcationFrame.plotBottom}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -273,12 +273,12 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
                 x2={bifurcationFrame.plotRight}
                 y1={bifurcationFrame.yScale(tick)}
                 y2={bifurcationFrame.yScale(tick)}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
-            <line x1={bifurcationFrame.plotLeft} x2={bifurcationFrame.plotRight} y1={bifurcationFrame.plotBottom} y2={bifurcationFrame.plotBottom} stroke="#cbd5e1" />
-            <line x1={bifurcationFrame.plotLeft} x2={bifurcationFrame.plotLeft} y1={bifurcationFrame.plotTop} y2={bifurcationFrame.plotBottom} stroke="#cbd5e1" />
+            <line x1={bifurcationFrame.plotLeft} x2={bifurcationFrame.plotRight} y1={bifurcationFrame.plotBottom} y2={bifurcationFrame.plotBottom} stroke="var(--scene-hair)" />
+            <line x1={bifurcationFrame.plotLeft} x2={bifurcationFrame.plotLeft} y1={bifurcationFrame.plotTop} y2={bifurcationFrame.plotBottom} stroke="var(--scene-hair)" />
 
             <g data-drag-variable="r" aria-label="Growth rate on the bifurcation cloud">
               {bifurcationCloud}
@@ -298,7 +298,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
 
             {bifurcationXTicks.map((tick) => (
               <g key={`bif-tick-x-${tick}`}>
-                <line x1={bifurcationFrame.xScale(tick)} x2={bifurcationFrame.xScale(tick)} y1={bifurcationFrame.plotBottom} y2={bifurcationFrame.plotBottom + 6} stroke="#cbd5e1" />
+                <line x1={bifurcationFrame.xScale(tick)} x2={bifurcationFrame.xScale(tick)} y1={bifurcationFrame.plotBottom} y2={bifurcationFrame.plotBottom + 6} stroke="var(--scene-hair)" />
                 <text x={bifurcationFrame.xScale(tick)} y={bifurcationFrame.plotBottom + 18} textAnchor="middle" fontSize={compact ? "10" : "11"} fill="#94a3b8">
                   {tick.toFixed(1)}
                 </text>
@@ -306,7 +306,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
             ))}
             {bifurcationYTicks.map((tick) => (
               <g key={`bif-tick-y-${tick}`}>
-                <line x1={bifurcationFrame.plotLeft - 6} x2={bifurcationFrame.plotLeft} y1={bifurcationFrame.yScale(tick)} y2={bifurcationFrame.yScale(tick)} stroke="#cbd5e1" />
+                <line x1={bifurcationFrame.plotLeft - 6} x2={bifurcationFrame.plotLeft} y1={bifurcationFrame.yScale(tick)} y2={bifurcationFrame.yScale(tick)} stroke="var(--scene-hair)" />
                 <text x={bifurcationFrame.plotLeft - 10} y={bifurcationFrame.yScale(tick) + 4} textAnchor="end" fontSize={compact ? "10" : "11"} fill="#94a3b8">
                   {tick.toFixed(1)}
                 </text>
@@ -343,7 +343,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
                   x2={timeFrame.xScale(tick)}
                   y1={timeFrame.plotTop}
                   y2={timeFrame.plotBottom}
-                  stroke="#f1f5f9"
+                  stroke="var(--scene-grid)"
                   strokeDasharray="3 3"
                 />
               ))}
@@ -354,12 +354,12 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
                   x2={timeFrame.plotRight}
                   y1={timeFrame.yScale(tick)}
                   y2={timeFrame.yScale(tick)}
-                  stroke="#f1f5f9"
+                  stroke="var(--scene-grid)"
                   strokeDasharray="3 3"
                 />
               ))}
-              <line x1={timeFrame.plotLeft} x2={timeFrame.plotRight} y1={timeFrame.plotBottom} y2={timeFrame.plotBottom} stroke="#cbd5e1" />
-              <line x1={timeFrame.plotLeft} x2={timeFrame.plotLeft} y1={timeFrame.plotTop} y2={timeFrame.plotBottom} stroke="#cbd5e1" />
+              <line x1={timeFrame.plotLeft} x2={timeFrame.plotRight} y1={timeFrame.plotBottom} y2={timeFrame.plotBottom} stroke="var(--scene-hair)" />
+              <line x1={timeFrame.plotLeft} x2={timeFrame.plotLeft} y1={timeFrame.plotTop} y2={timeFrame.plotBottom} stroke="var(--scene-hair)" />
               <g data-drag-variable="r" data-drag-variable-y="x0" aria-label="Population series: growth rate horizontally, initial population vertically">
                 <path d={timeSeriesPath} fill="none" stroke="transparent" strokeWidth={18} />
                 <path d={timeSeriesPath} fill="none" stroke="#5a79ff" strokeWidth={2} />
@@ -370,7 +370,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
 
               {timeXTicks.map((tick) => (
                 <g key={`time-tick-x-${tick}`}>
-                  <line x1={timeFrame.xScale(tick)} x2={timeFrame.xScale(tick)} y1={timeFrame.plotBottom} y2={timeFrame.plotBottom + 6} stroke="#cbd5e1" />
+                  <line x1={timeFrame.xScale(tick)} x2={timeFrame.xScale(tick)} y1={timeFrame.plotBottom} y2={timeFrame.plotBottom + 6} stroke="var(--scene-hair)" />
                   <text x={timeFrame.xScale(tick)} y={timeFrame.plotBottom + 18} textAnchor="middle" fontSize={compact ? "10" : "11"} fill="#94a3b8">
                     {tick.toFixed(0)}
                   </text>
@@ -378,7 +378,7 @@ function ChaosChart({ r, x0, onVarChange }: ChaosChartProps): ReactElement {
               ))}
               {timeYTicks.map((tick) => (
                 <g key={`time-tick-y-${tick}`}>
-                  <line x1={timeFrame.plotLeft - 6} x2={timeFrame.plotLeft} y1={timeFrame.yScale(tick)} y2={timeFrame.yScale(tick)} stroke="#cbd5e1" />
+                  <line x1={timeFrame.plotLeft - 6} x2={timeFrame.plotLeft} y1={timeFrame.yScale(tick)} y2={timeFrame.yScale(tick)} stroke="var(--scene-hair)" />
                   <text x={timeFrame.plotLeft - 10} y={timeFrame.yScale(tick) + 4} textAnchor="end" fontSize={compact ? "10" : "11"} fill="#94a3b8">
                     {tick.toFixed(1)}
                   </text>

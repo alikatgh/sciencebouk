@@ -18,6 +18,12 @@ Global rules: `~/.claude/CLAUDE.md`.
 
 ---
 
+### 2026-12-19 — Dark/light mode surface clashes, hardcoded white scene controls, and missing header toggle
+- **Symptom:** Dark mode mixed `#020617` chrome/lesson holes with `#121e32` navy panels; D3 scenes (`WaveScene` Reset pill, `RelativityScene` cards/clocks, `GravityScene` force box, `PythagorasScene` triangle, `BlackScholesScene` Greeks button, SVG grids) rendered hardcoded white/dark colors and stayed stale on live theme toggles; `TopNav`/`EquationHeader` lacked a theme switch; `color-scheme` and pre-paint init were missing.
+- **Cause:** Scenes bypassed CSS theme tokens (`"white"`, `"#f1f5f9"`, `"#1e293b"`) and `readScenePalette` only ran on mount; shell components used hardcoded `dark:bg-slate-950` instead of semantic surface tokens.
+- **Fix:** Unified semantic light/dark tokens + `color-scheme` in `index.css`/`sceneTheme.ts`/`SettingsContext.tsx`, added CSP-safe `/theme-init.js`, added global `ThemeToggle` in `TopNav` + `EquationHeader`, replaced hardcoded light/dark colors across 11 scenes, and keyed `SceneInteractionSurface` on `resolvedTheme` for live repaint without losing slider/lesson state.
+- **Lesson:** Drive both DOM chrome and SVG/D3 stages from one semantic token scale (`--studio-*` / `--scene-*`) and re-sync mounted D3 canvases on `resolvedTheme` changes.
+
 ### 2026-12-19 — Lesson tab hid live formula, completion dead-ended, dashboard paywalled in beta, and font/Pythagoras bugs
 - **Symptom:** Guided lessons hid the formula and ended with only Replay; `/dashboard` blocked all beta users behind `RequirePro`; `LearnMorePanel` `<a href>` reloaded the SPA; `PythagorasScene` had SVG/panel rounding drift and capped drag at 7 (max 12); `index.css` render-blocked on 13 Google Fonts; backend `upload_avatar` lacked profile guard and dashboard streak reset at midnight.
 - **Cause:** `TeachableEquation` omitted `formulaStrip` on the Lesson tab; `LessonRunner` lacked path/prereq recommendation; `main.tsx`/`Dashboard.tsx` gated on `isPro`; `PythagorasScene` used `sqrt`-squared `cVal * cVal` and hardcoded clamp `7`; `accounts/views.py` accessed `request.user.profile` directly; `learning_dashboard` only started streaks on `today`.

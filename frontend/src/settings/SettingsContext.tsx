@@ -189,6 +189,7 @@ function syncThemeColor(resolvedTheme: "light" | "dark"): void {
 
 export function applySettingsToDocument(root: HTMLElement, settings: Settings, resolvedTheme: "light" | "dark"): void {
   root.classList.toggle("dark", resolvedTheme === "dark")
+  root.style.colorScheme = resolvedTheme
   syncThemeColor(resolvedTheme)
   root.classList.toggle("reduce-motion", settings.reducedMotion)
   root.classList.toggle("high-contrast", settings.highContrast)

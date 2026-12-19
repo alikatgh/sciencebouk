@@ -303,7 +303,7 @@ function BlackScholesChart({ K, sigma, T, rRate, onVarChange }: BlackScholesChar
                 x2={frame.xScale(tick)}
                 y1={frame.plotTop}
                 y2={frame.plotBottom}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -314,12 +314,12 @@ function BlackScholesChart({ K, sigma, T, rRate, onVarChange }: BlackScholesChar
                 x2={frame.plotRight}
                 y1={frame.yScale(tick)}
                 y2={frame.yScale(tick)}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
-            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="#cbd5e1" />
-            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="#cbd5e1" />
+            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="var(--scene-hair)" />
+            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="var(--scene-hair)" />
             {showGreeks && frame.y2Scale && (
               <line x1={frame.plotRight} x2={frame.plotRight} y1={frame.plotTop} y2={frame.plotBottom} stroke="#f59e0b" />
             )}
@@ -347,16 +347,16 @@ function BlackScholesChart({ K, sigma, T, rRate, onVarChange }: BlackScholesChar
 
             {xTicks.map((tick) => (
               <g key={`tick-x-${tick}`}>
-                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="#cbd5e1" />
-                <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize="12" fill="#94a3b8">
+                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="var(--scene-hair)" />
+                <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize="12" fill="var(--scene-muted)">
                   {tick.toFixed(0)}
                 </text>
               </g>
             ))}
             {yTicks.map((tick) => (
               <g key={`tick-y-${tick}`}>
-                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="#cbd5e1" />
-                <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">
+                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="var(--scene-hair)" />
+                <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize="12" fill="var(--scene-muted)">
                   {tick.toFixed(0)}
                 </text>
               </g>
@@ -403,12 +403,11 @@ function BlackScholesChart({ K, sigma, T, rRate, onVarChange }: BlackScholesChar
           </div>
           <button
             onClick={() => setShowGreeks(v => !v)}
-            className="ml-auto rounded-full border px-3 py-1 text-xs font-semibold transition-colors"
-            style={{
-              backgroundColor: showGreeks ? "#4f73ff" : "white",
-              borderColor: showGreeks ? "#4f73ff" : "#e2e8f0",
-              color: showGreeks ? "white" : "#64748b",
-            }}
+            className={`ml-auto rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+              showGreeks
+                ? "border-ocean bg-ocean text-white"
+                : "border-[var(--studio-line)] bg-[var(--studio-control)] text-slate-600 hover:border-[var(--studio-border-strong)] dark:text-slate-300"
+            }`}
           >
             {ultraCompact
               ? (showGreeks ? sceneCopy.ui.greeksToggle.ultraCompactOn : sceneCopy.ui.greeksToggle.ultraCompactOff)

@@ -8,7 +8,7 @@ import type { Variable, LessonStep, SetEquationVariable } from "../teaching/type
 import { VAR_COLORS } from "../teaching/types"
 import { useContainerSize } from "../../hooks/useContainerSize"
 import { interpolateSceneCopy, useSceneCopy } from "../../data/sceneCopy"
-import { SCENE_STAGE_CLASS } from "./sceneTheme"
+import { readScenePalette, SCENE_STAGE_CLASS } from "./sceneTheme"
 
 
 const F = "Manrope, sans-serif"
@@ -462,8 +462,8 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
     const ipW = ultraCompact ? W * 0.18 : compact ? W * 0.16 : W * 0.18
     const ipH = compact ? H * 0.29 : H * 0.34
     g.append("rect").attr("class", "info-bg").attr("x", ipX).attr("y", ipY).attr("width", ipW)
-      .attr("height", ipH).attr("rx", 12).attr("fill", "white").attr("fill-opacity", 0.9)
-      .attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+      .attr("height", ipH).attr("rx", 12).attr("fill", "var(--scene-control)").attr("fill-opacity", 0.94)
+      .attr("stroke", "var(--scene-control-stroke)").attr("stroke-width", 1.5)
 
     g.append("text").attr("class", "v-label").attr("x", ipX + 20).attr("y", ipY + 30)
       .attr("font-size", ultraCompact ? 15 : compact ? 17 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.primary)
@@ -473,20 +473,20 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
       .attr("font-size", ultraCompact ? 15 : compact ? 17 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", VAR_COLORS.tertiary)
 
     g.append("line").attr("class", "info-divider").attr("x1", ipX + 10).attr("y1", ipY + 100).attr("x2", ipX + ipW - 10).attr("y2", ipY + 100)
-      .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+      .attr("stroke", "var(--scene-hair)").attr("stroke-width", 1)
     g.append("text").attr("class", "euler-result").attr("x", ipX + ipW / 2).attr("y", ipY + 126).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 14 : compact ? 16 : 20).attr("font-family", F).attr("font-weight", 800).attr("fill", "#0f172a")
+      .attr("font-size", ultraCompact ? 14 : compact ? 16 : 20).attr("font-family", F).attr("font-weight", 800).attr("fill", "var(--scene-ink)")
     g.append("text").attr("class", "euler-formula-label").attr("x", ipX + ipW / 2).attr("y", ipY + 146).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 10 : compact ? 11 : 13).attr("font-family", F).attr("font-weight", 600).attr("fill", "#64748b")
+      .attr("font-size", ultraCompact ? 10 : compact ? 11 : 13).attr("font-family", F).attr("font-weight", 600).attr("fill", "var(--scene-muted)")
       .text(ultraCompact ? "= 2" : compact ? "V-E+F=2" : "V - E + F = 2")
 
     // Shape name
     g.append("text").attr("class", "shape-name").attr("x", W * 0.6).attr("y", H - 36).attr("text-anchor", "middle")
-      .attr("font-size", ultraCompact ? 16 : compact ? 18 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", "#1e293b")
+      .attr("font-size", ultraCompact ? 16 : compact ? 18 : 20).attr("font-family", F).attr("font-weight", 700).attr("fill", "var(--scene-ink)")
 
     // Drag hint
     g.append("text").attr("x", W * 0.6).attr("y", H - 12).attr("text-anchor", "middle")
-      .attr("font-size", 13).attr("font-family", F).attr("fill", "#94a3b8").attr("opacity", 0.6)
+      .attr("font-size", 13).attr("font-family", F).attr("fill", "var(--scene-muted)").attr("opacity", 0.75)
       .text(ultraCompact ? "Rotate" : compact ? "Drag to rotate" : "Drag the shape to rotate it in 3D")
 
     // Stop any previously running animation loop before starting a new one.
@@ -528,16 +528,17 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
     const svg = svgSelRef.current
     if (!svg) return
 
+    const pal = containerRef.current ? readScenePalette(containerRef.current) : null
     for (let i = 0; i < solids.length; i++) {
       const isSelected = i === selectedIdx
       svg.select(`.solid-choice-${i}`).attr("aria-pressed", String(isSelected))
       svg.select(`.btn-bg-${i}`)
-        .attr("fill", isSelected ? "#1e40af" : "#f1f5f9")
-        .attr("stroke", isSelected ? "#1e40af" : "#cbd5e1")
+        .attr("fill", isSelected ? "#315cdd" : (pal?.control ?? "var(--scene-control)"))
+        .attr("stroke", isSelected ? "#315cdd" : (pal?.controlStroke ?? "var(--scene-control-stroke)"))
         .attr("stroke-width", 2)
       svg.select(`.btn-txt-${i}`)
         .attr("font-weight", isSelected ? 700 : 500)
-        .attr("fill", isSelected ? "#ffffff" : "#475569")
+        .attr("fill", isSelected ? "#ffffff" : (pal?.ink ?? "var(--scene-ink)"))
     }
   }, [selectedIdx, W, H])
 
@@ -595,7 +596,7 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
       .attr("y1", d => projected[d[0]][1])
       .attr("x2", d => projected[d[1]][0])
       .attr("y2", d => projected[d[1]][1])
-      .attr("stroke", "#1e293b")
+      .attr("stroke", "var(--scene-ink)")
       .attr("stroke-width", 2.5)
       .attr("stroke-linecap", "round")
 
@@ -607,8 +608,8 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
       .attr("cx", d => d[0])
       .attr("cy", d => d[1])
       .attr("r", ultraCompact ? 3 : 4)
-      .attr("fill", "#1e40af")
-      .attr("stroke", "#ffffff")
+      .attr("fill", "#3b82f6")
+      .attr("stroke", "var(--scene-surface)")
       .attr("stroke-width", 2)
 
     // Info

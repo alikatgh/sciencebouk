@@ -207,9 +207,9 @@ function D3ComplexVisual({ a, b, onVarChange, highlightedVar, onHighlight }: D3C
       for (let i = -3; i <= 3; i++) {
         if (i === 0) continue
         g.append("line").attr("x1", xScale(i)).attr("y1", yScale(-3)).attr("x2", xScale(i)).attr("y2", yScale(3))
-          .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+          .attr("stroke", "var(--scene-grid)").attr("stroke-width", 1)
         g.append("line").attr("x1", xScale(-3)).attr("y1", yScale(i)).attr("x2", xScale(3)).attr("y2", yScale(i))
-          .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+          .attr("stroke", "var(--scene-grid)").attr("stroke-width", 1)
         if (ultraCompact && Math.abs(i) !== 1 && Math.abs(i) !== 3) continue
         if (!ultraCompact && compact && Math.abs(i) === 2) continue
         g.append("text").attr("x", xScale(i)).attr("y", CY + 18).attr("text-anchor", "middle")
@@ -220,9 +220,9 @@ function D3ComplexVisual({ a, b, onVarChange, highlightedVar, onHighlight }: D3C
 
       // Axes
       g.append("line").attr("x1", xScale(-3)).attr("y1", CY).attr("x2", xScale(3)).attr("y2", CY)
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 2)
+        .attr("stroke", "var(--scene-hair)").attr("stroke-width", 2)
       g.append("line").attr("x1", CX).attr("y1", yScale(-3)).attr("x2", CX).attr("y2", yScale(3))
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 2)
+        .attr("stroke", "var(--scene-hair)").attr("stroke-width", 2)
       g.append("text").attr("x", xScale(3) - 8).attr("y", CY - 10)
         .attr("font-size", ultraCompact ? 14 : 17).attr("fill", "#64748b").attr("font-weight", 700).attr("font-family", F).text(ultraCompact ? "x" : "Re")
       g.append("text").attr("x", CX + 10).attr("y", yScale(3) + 14)

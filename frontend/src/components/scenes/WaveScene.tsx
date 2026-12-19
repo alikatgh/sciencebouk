@@ -294,7 +294,7 @@ function D3WaveVisual({ frequency, amplitude, wavelength, onVarChange, highlight
 
       // Super axis
       g.append("line").attr("x1", mx).attr("y1", superY).attr("x2", W - mx).attr("y2", superY)
-        .attr("stroke", "#e2e8f0").attr("stroke-width", 1)
+        .attr("stroke", pal.hair).attr("stroke-width", 1)
 
       // Super path
       const superG = g.append("g").attr("class", "super-control")
@@ -325,7 +325,7 @@ function D3WaveVisual({ frequency, amplitude, wavelength, onVarChange, highlight
           .attr("x", x + (ultraCompact ? 18 : 22))
           .attr("y", legY + 4)
           .attr("font-size", ultraCompact ? 11 : 12)
-          .attr("fill", "#64748b")
+          .attr("fill", pal.muted)
           .attr("font-family", F)
           .text(label)
       })
@@ -359,9 +359,9 @@ function D3WaveVisual({ frequency, amplitude, wavelength, onVarChange, highlight
       const resetBtnG = g.append("g").attr("class", "reset-btn").style("cursor", "pointer")
         .attr("transform", `translate(${W - (ultraCompact ? 60 : compact ? 72 : 90)}, ${H - 38})`)
       resetBtnG.append("rect").attr("width", ultraCompact ? 44 : compact ? 52 : 70).attr("height", 26).attr("rx", 13)
-        .attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("fill", pal.control).attr("stroke", pal.controlStroke).attr("stroke-width", 1.5)
       resetBtnG.append("text").attr("x", ultraCompact ? 22 : compact ? 26 : 35).attr("y", 17).attr("text-anchor", "middle")
-        .attr("font-size", 12).attr("font-family", F).attr("font-weight", 600).attr("fill", "#64748b")
+        .attr("font-size", 12).attr("font-family", F).attr("font-weight", 600).attr("fill", pal.ink)
         .text(compact ? sceneCopy.ui.resetButton.compact : sceneCopy.ui.resetButton.full)
       resetBtnG.on("click", () => {
         timeRef.current = 0

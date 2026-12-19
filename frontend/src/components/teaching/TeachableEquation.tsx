@@ -323,7 +323,7 @@ export function TeachableEquation({
   const [experimentSession, setExperimentSession] = useState(0)
   const [highlightedVar, setHighlightedVar] = useState<string | null>(null)
   const [highlightedTerm, setHighlightedTerm] = useState<string | null>(null)
-  const { settings: appSettings } = useSettings()
+  const { settings: appSettings, resolvedTheme } = useSettings()
   const isDocumentVisible = useDocumentVisibility()
   const [lessonMode, setLessonMode] = useState(appSettings.autoStartLesson)
   const [lessonAttempt, setLessonAttempt] = useState(() => createLessonAttempt(0, vars))
@@ -740,12 +740,12 @@ export function TeachableEquation({
   )
 
   const lessonBlock = hasLessons && lessonMode ? (isPhone ? lessonRunner : (
-    <Card className="rounded-xl border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950">
+    <Card className="studio-surface-subtle rounded-xl border shadow-none">
       <CardHeader className={`flex-row items-center justify-between space-y-0 ${isMobile ? "p-3 pb-2" : "p-3 pb-2"}`}>
-        <CardTitle className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <CardTitle className="text-sm font-semibold text-slate-800 dark:text-slate-100">
           Guided lesson
         </CardTitle>
-        <Button variant="ghost" size="xs" onClick={disableLessonMode} className={`${isMobile ? "min-h-[36px] rounded-full px-3 text-[11px]" : ""} text-slate-500 hover:text-slate-800 dark:hover:text-slate-200`}>
+        <Button variant="ghost" size="xs" onClick={disableLessonMode} className={`${isMobile ? "min-h-[36px] rounded-full px-3 text-[11px]" : ""} text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white`}>
           Explore freely
         </Button>
       </CardHeader>
@@ -777,8 +777,8 @@ export function TeachableEquation({
           </Button>
         </div>
       )}
-      <div className={cn("shrink-0 border-b border-slate-200 dark:border-slate-800", !isPhone && "px-3 py-3")} role="group" aria-label="Workspace sections">
-        <div className={isPhone ? "grid" : "grid gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950"} style={{ gridTemplateColumns: "repeat(" + mobileTabOrder.length + ", minmax(0, 1fr))" }}>
+      <div className={cn("shrink-0 border-b border-[var(--studio-line)]", !isPhone && "px-3 py-3")} role="group" aria-label="Workspace sections">
+        <div className={isPhone ? "grid" : "grid gap-1 rounded-xl border border-[var(--studio-line)] bg-[var(--studio-surface-subtle)] p-1"} style={{ gridTemplateColumns: "repeat(" + mobileTabOrder.length + ", minmax(0, 1fr))" }}>
           {mobileTabOrder.map((tab) => (
             <Button
               key={tab}
@@ -787,10 +787,10 @@ export function TeachableEquation({
               size="sm"
               aria-pressed={mobileTeachingTab === tab}
               className={isPhone ? cn("min-h-11 rounded-none border-b-2 px-2 text-base hover:bg-transparent", mobileTeachingTab === tab
-                ? "border-ocean font-semibold text-ocean dark:border-blue-300 dark:text-blue-300"
-                : "border-transparent text-slate-500 dark:text-slate-400") : cn("min-h-10 rounded-lg px-2 text-sm", mobileTeachingTab === tab
-                ? "bg-white font-semibold text-ocean shadow-sm hover:bg-white dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-800"
-                : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white")}
+                ? "border-ocean font-semibold text-ocean dark:border-[#93b4ff] dark:text-[#93b4ff]"
+                : "border-transparent text-slate-600 dark:text-slate-300") : cn("min-h-10 rounded-lg px-2 text-sm", mobileTeachingTab === tab
+                ? "bg-[var(--studio-panel)] font-semibold text-ocean shadow-sm hover:bg-[var(--studio-panel)] dark:text-[#93b4ff] dark:hover:bg-[var(--studio-panel)]"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white")}
               onClick={() => setMobileTeachingTab(tab)}
             >
               {tab === "controls" ? <FlaskConical className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : tab === "learn" ? <BookOpen className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <ListChecks className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
@@ -834,7 +834,7 @@ export function TeachableEquation({
   const sceneIdentity = `${resolvedId}:${lessonMode}:${lessonStep}:${lessonAttempt.revision}:${sceneEpoch}`
   const visualizationContent = (
     <SceneInteractionSurface variables={formulaVariables} onVariableChange={sceneSetVar}
-      key={`${resolvedId}:${sceneEpoch}`} identity={sceneIdentity} onInterrupt={interruptScene} onNativeGestureChange={setNativeGestureActive}>
+      key={`${resolvedId}:${sceneEpoch}:${resolvedTheme}`} identity={sceneIdentity} onInterrupt={interruptScene} onNativeGestureChange={setNativeGestureActive}>
       {children({ vars, setVar: sceneSetVar, onAction: sceneOnAction, highlightedVar, setHighlightedVar, highlightedTerm })}
     </SceneInteractionSurface>
   )

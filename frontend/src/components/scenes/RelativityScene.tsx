@@ -246,7 +246,7 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const lpHeight = Math.round(H * 0.88)
       g.append("rect").attr("x", lpLeft).attr("y", lpTop).attr("width", lpWidth).attr("height", lpHeight)
         .attr("data-drag-variable", "v").attr("aria-label", "Velocity in the Lorentz-factor panel")
-        .attr("rx", 14).attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("rx", 14).attr("fill", pal.surfaceSubtle).attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("text").attr("x", lpLeft + lpWidth / 2).attr("y", lpTop + 24).attr("text-anchor", "middle")
         .attr("data-drag-variable", "v").attr("aria-label", "Velocity controlling the Lorentz factor")
         .attr("font-size", fs * (ultraCompact ? 0.98 : compact ? 1.05 : 1.2)).attr("fill", pal.ink).attr("font-family", F).attr("font-weight", 700)
@@ -258,13 +258,13 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const axBottom = yScale(0)
       const axTop = yScale(12)
       g.append("line").attr("x1", axLeft).attr("y1", axBottom).attr("x2", axRight).attr("y2", axBottom)
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 1.5)
+        .attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("line").attr("x1", axLeft).attr("y1", axBottom).attr("x2", axLeft).attr("y2", axTop)
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 1.5)
+        .attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("text").attr("x", (axLeft + axRight) / 2).attr("y", axBottom + Math.round(H * 0.042)).attr("text-anchor", "middle")
-        .attr("font-size", fs * 0.85).attr("fill", "#94a3b8").attr("font-family", F).text("v/c")
+        .attr("font-size", fs * 0.85).attr("fill", pal.muted).attr("font-family", F).text("v/c")
       g.append("text").attr("x", axLeft - 12).attr("y", axTop + 8).attr("font-size", fs * 0.85)
-        .attr("fill", "#94a3b8").attr("font-family", F).text("\u03B3")
+        .attr("fill", pal.muted).attr("font-family", F).text("\u03B3")
 
       // X axis ticks
       for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
@@ -289,7 +289,7 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
 
       // gamma=1 reference
       g.append("line").attr("x1", axLeft).attr("y1", yScale(1)).attr("x2", axRight).attr("y2", yScale(1))
-        .attr("stroke", "#e2e8f0").attr("stroke-width", 1).attr("stroke-dasharray", "4 4")
+        .attr("stroke", pal.hair).attr("stroke-width", 1).attr("stroke-dasharray", "4 4")
 
       // Gamma curve
       const vs = range(0, 0.995, 0.005)
@@ -298,7 +298,7 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
         .y(d => yScale(1 / Math.sqrt(1 - d * d)))
       g.append("path").attr("d", pathGen(vs) ?? "").attr("fill", "none")
         .attr("data-drag-variable", "v").attr("aria-label", "Velocity on the Lorentz-factor curve")
-        .attr("stroke", "#1e40af").attr("stroke-width", 3)
+        .attr("stroke", VAR_COLORS.primary).attr("stroke-width", 3)
 
       // Current point + drop line (will update)
       g.append("line").attr("class", "curve-drop")
@@ -351,7 +351,7 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const tdHeight = Math.round(H * 0.52)
       g.append("rect").attr("x", rpLeft).attr("y", tdTop).attr("width", rpWidth).attr("height", tdHeight)
         .attr("data-drag-variable", "v").attr("aria-label", "Velocity controlling time dilation")
-        .attr("rx", 14).attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("rx", 14).attr("fill", pal.surfaceSubtle).attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("text").attr("x", rpCenter).attr("y", tdTop + 24).attr("text-anchor", "middle")
         .attr("data-drag-variable", "v").attr("aria-label", "Velocity controlling the clocks")
         .attr("font-size", fs * (ultraCompact ? 0.98 : compact ? 1.05 : 1.2)).attr("fill", pal.ink).attr("font-family", F).attr("font-weight", 700)
@@ -364,19 +364,19 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const stationaryClock = g.append("g").attr("data-drag-variable", "v")
         .attr("aria-label", "Velocity relative to the stationary reference clock")
       stationaryClock.append("circle").attr("cx", c1x).attr("cy", c1y).attr("r", cr)
-        .attr("fill", "white").attr("stroke", "#334155").attr("stroke-width", 2.5)
+        .attr("fill", pal.control).attr("stroke", pal.ink).attr("stroke-width", 2.5)
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2
         stationaryClock.append("line")
           .attr("x1", c1x + Math.sin(a) * cr * 0.82).attr("y1", c1y - Math.cos(a) * cr * 0.82)
           .attr("x2", c1x + Math.sin(a) * cr * 0.95).attr("y2", c1y - Math.cos(a) * cr * 0.95)
-          .attr("stroke", "#64748b").attr("stroke-width", 2)
+          .attr("stroke", pal.muted).attr("stroke-width", 2)
       }
       stationaryClock.append("line").attr("class", "clock1-hand").attr("x1", c1x).attr("y1", c1y)
         .attr("stroke", pal.ink).attr("stroke-width", 3).attr("stroke-linecap", "round")
       stationaryClock.append("circle").attr("cx", c1x).attr("cy", c1y).attr("r", 3).attr("fill", pal.ink)
       stationaryClock.append("text").attr("x", c1x).attr("y", c1y + cr + 20).attr("text-anchor", "middle")
-        .attr("font-size", fs).attr("fill", "#475569").attr("font-family", F).attr("font-weight", 600)
+        .attr("font-size", fs).attr("fill", pal.muted).attr("font-family", F).attr("font-weight", 600)
         .text(compact ? "Rest" : "Stationary")
 
       // Clock 2 (moving)
@@ -385,19 +385,19 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const movingClock = g.append("g").attr("data-drag-variable", "v")
         .attr("aria-label", "Velocity controlling the moving clock rate")
       movingClock.append("circle").attr("cx", c2x).attr("cy", c2y).attr("r", cr)
-        .attr("fill", "white").attr("stroke", "#334155").attr("stroke-width", 2.5)
+        .attr("fill", pal.control).attr("stroke", pal.ink).attr("stroke-width", 2.5)
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2
         movingClock.append("line")
           .attr("x1", c2x + Math.sin(a) * cr * 0.82).attr("y1", c2y - Math.cos(a) * cr * 0.82)
           .attr("x2", c2x + Math.sin(a) * cr * 0.95).attr("y2", c2y - Math.cos(a) * cr * 0.95)
-          .attr("stroke", "#64748b").attr("stroke-width", 2)
+          .attr("stroke", pal.muted).attr("stroke-width", 2)
       }
       movingClock.append("line").attr("class", "clock2-hand").attr("x1", c2x).attr("y1", c2y)
         .attr("stroke", pal.ink).attr("stroke-width", 3).attr("stroke-linecap", "round")
       movingClock.append("circle").attr("cx", c2x).attr("cy", c2y).attr("r", 3).attr("fill", pal.ink)
       movingClock.append("text").attr("class", "clock2-label").attr("x", c2x).attr("y", c2y + cr + 20)
-        .attr("text-anchor", "middle").attr("font-size", fs).attr("fill", "#475569")
+        .attr("text-anchor", "middle").attr("font-size", fs).attr("fill", pal.muted)
         .attr("font-family", F).attr("font-weight", 600)
 
       // --- Length Contraction panel ---
@@ -405,7 +405,7 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const lcHeight = Math.round(H * 0.30)
       g.append("rect").attr("x", rpLeft).attr("y", lcTop).attr("width", rpWidth).attr("height", lcHeight)
         .attr("data-drag-variable", "v").attr("data-drag-direction", "-1").attr("aria-label", "Contracted length controlled by velocity")
-        .attr("rx", 14).attr("fill", "white").attr("stroke", "#e2e8f0").attr("stroke-width", 1.5)
+        .attr("rx", 14).attr("fill", pal.surfaceSubtle).attr("stroke", pal.hair).attr("stroke-width", 1.5)
       g.append("text").attr("x", rpCenter).attr("y", lcTop + 24).attr("text-anchor", "middle")
         .attr("data-drag-variable", "v").attr("data-drag-direction", "-1").attr("aria-label", "Velocity controlling length contraction")
         .attr("font-size", fs * (ultraCompact ? 0.98 : compact ? 1.05 : 1.2)).attr("fill", pal.ink).attr("font-family", F).attr("font-weight", 700)
@@ -417,9 +417,9 @@ function D3RelativityVisual({ velocity, gamma, highlightedVar, onHighlight, onVa
       const barY1 = lcTop + Math.round(lcHeight * 0.38)
       const barH = Math.round(lcHeight * 0.22)
       g.append("rect").attr("x", barX).attr("y", barY1).attr("width", barW).attr("height", barH)
-        .attr("rx", 5).attr("fill", "#dbeafe").attr("stroke", "#3b82f6").attr("stroke-width", 1.5)
+        .attr("rx", 5).attr("fill", "rgba(59, 130, 246, 0.16)").attr("stroke", "#3b82f6").attr("stroke-width", 1.5)
       g.append("text").attr("x", barX + barW / 2).attr("y", barY1 + barH * 0.73).attr("text-anchor", "middle")
-        .attr("font-size", fs * 0.9).attr("fill", "#1e40af").attr("font-family", F).attr("font-weight", 600)
+        .attr("font-size", fs * 0.9).attr("fill", VAR_COLORS.primary).attr("font-family", F).attr("font-weight", 600)
         .text(ultraCompact ? "L" : compact ? "L = 1.00" : "Rest: L = 1.00")
 
       // Contracted bar (will update)

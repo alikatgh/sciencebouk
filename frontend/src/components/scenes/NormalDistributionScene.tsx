@@ -216,8 +216,8 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
               />
             ))}
 
-            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="#cbd5e1" />
-            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="#cbd5e1" />
+            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="var(--scene-hair)" />
+            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="var(--scene-hair)" />
 
             {shade3Path && <path data-drag-variable="sigma" aria-label="Adjust three standard deviation region" d={shade3Path} fill="#dbeafe" opacity={0.3} />}
             {shade2Path && <path data-drag-variable="sigma" aria-label="Adjust two standard deviation region" d={shade2Path} fill="#93c5fd" opacity={0.3} />}
@@ -252,7 +252,7 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
                   x2={frame.xScale(mu + offset * sigma)}
                   y1={frame.plotTop}
                   y2={frame.plotBottom}
-                  stroke={Math.abs(offset) === 1 ? sigmaHighlighted ? VAR_COLORS.secondary : "#e2e8f0" : "#f1f5f9"}
+                  stroke={Math.abs(offset) === 1 ? sigmaHighlighted ? VAR_COLORS.secondary : "var(--scene-hair)" : "var(--scene-grid)"}
                   strokeDasharray={Math.abs(offset) === 1 ? "4 4" : "3 3"}
                 />
               </g>
@@ -272,7 +272,7 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
 
             {xTicks.map((tick) => (
               <g key={`tick-x-${tick}`}>
-                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="#cbd5e1" />
+                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="var(--scene-hair)" />
                 <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize="12" fill="#94a3b8">
                   {tick.toFixed(1)}
                 </text>
@@ -280,7 +280,7 @@ function NormalChart({ mu, sigma, highlightedVar, onVarChange }: NormalChartProp
             ))}
             {yTicks.map((tick) => (
               <g key={`tick-y-${tick}`}>
-                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="#cbd5e1" />
+                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="var(--scene-hair)" />
                 <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">
                   {tick.toFixed(2)}
                 </text>

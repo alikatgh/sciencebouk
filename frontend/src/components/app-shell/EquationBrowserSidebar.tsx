@@ -109,9 +109,9 @@ function EquationBrowserSidebarComponent({
             onCollapse={onToggleSidebar}
             storageKey="sciencebouk-sidebar-width"
             wrapperClassName="hidden lg:flex"
-            className="flex flex-col border-r border-slate-200/80 bg-[#f4f7fb] dark:border-slate-800 dark:bg-slate-950"
+            className="studio-chrome flex flex-col border-r"
           >
-            <div className="flex h-[72px] shrink-0 items-center justify-between gap-1 border-b border-slate-200/70 px-3 dark:border-slate-800">
+            <div className="flex h-[72px] shrink-0 items-center justify-between gap-1 border-b border-[var(--studio-line)] px-3">
               <button onClick={onGoHome} className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg font-display text-[15px] font-extrabold tracking-tight text-slate-900 outline-none transition hover:text-ocean focus-visible:ring-2 focus-visible:ring-ocean dark:text-white" type="button" aria-label={`${SITE_NAME} home`}>
                 <BrandMark className="h-7 w-7 shrink-0 text-ocean" />
                 {SITE_NAME}
@@ -154,10 +154,10 @@ function EquationBrowserSidebarComponent({
               </div>
             </ScrollArea>
 
-            <div className="border-t border-slate-200/80 px-4 py-3 dark:border-slate-800">
+            <div className="border-t border-[var(--studio-line)] px-4 py-3">
               <div className="mb-3 px-1">
-                <div className="mb-2 flex items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
-                  <span><span className="font-semibold text-slate-700 dark:text-slate-200">{completedCount}/{total}</span> completed</span>
+                <div className="mb-2 flex items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                  <span><span className="font-semibold text-slate-800 dark:text-slate-100">{completedCount}/{total}</span> completed</span>
                   <span>{totalTimeMinutes} min explored</span>
                 </div>
                 <Progress value={completionPercent} className="h-1 bg-slate-200 dark:bg-slate-800" aria-label="Equation completion" aria-valuetext={completionLabel} />

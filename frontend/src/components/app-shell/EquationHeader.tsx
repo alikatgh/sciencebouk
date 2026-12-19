@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react"
 import { Component, lazy, memo, Suspense, useState } from "react"
-import { ChevronLeft, ChevronRight, Info, Menu, User } from "lucide-react"
+import { ChevronLeft, ChevronRight, Info, Menu, Moon, Sun, User } from "lucide-react"
 import { Avatar, AvatarFallback } from "../ui/avatar"
 import { Button } from "../ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
@@ -57,6 +57,8 @@ interface EquationHeaderProps {
   onOpenProfile: () => void
   onOpenAuth: () => void
   onSelectEquation: (id: number) => void
+  dark?: boolean
+  onToggleTheme?: () => void
 }
 
 function EquationHeaderComponent({
@@ -70,10 +72,12 @@ function EquationHeaderComponent({
   onOpenProfile,
   onOpenAuth,
   onSelectEquation,
+  dark,
+  onToggleTheme,
 }: EquationHeaderProps): ReactElement {
   return (
     <header
-      className={`sticky top-0 z-20 flex flex-shrink-0 items-center border-b border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-950 ${phoneLayout ? "gap-0.5 px-2 pb-2" : "gap-3 px-4 pb-3 lg:gap-5 lg:px-6"}`}
+      className={`studio-chrome sticky top-0 z-20 flex flex-shrink-0 items-center border-b ${phoneLayout ? "gap-0.5 px-2 pb-2" : "gap-3 px-4 pb-3 lg:gap-5 lg:px-6"}`}
       style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.65rem)" }}
     >
       <Button
@@ -99,6 +103,18 @@ function EquationHeaderComponent({
         </div>
       </div>
       {phoneLayout && <ScientistButton key={equation.id} compact equationId={equation.id} author={equation.author} year={equation.year} />}
+      {onToggleTheme && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onToggleTheme}
+          className="h-11 w-11 shrink-0 rounded-lg border border-transparent text-slate-600 hover:border-[var(--studio-line)] hover:bg-[var(--studio-control)] hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+          aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+          title={dark ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {dark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon-sm"

@@ -292,13 +292,13 @@ export function VisualizationViewport({
       data-fullscreen={isFullscreen ? "true" : "false"}
       className={cn(
         "relative h-full min-h-0",
-        isFullscreen && "fixed inset-0 z-[90] h-[100dvh] bg-mist px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] dark:bg-slate-950",
+        isFullscreen && "fixed inset-0 z-[90] h-[100dvh] bg-[var(--studio-canvas)] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]",
         className,
       )}
     >
       <div className={cn("relative h-full min-h-0", isFullscreen && "studio-surface overflow-hidden rounded-[18px] border")}>
       <div className={cn("pointer-events-none absolute z-10 flex", flowingPage ? "right-1 top-1" : "inset-x-0 top-2 justify-center px-3 sm:inset-x-auto sm:right-3 sm:top-3 sm:px-0")}>
-        <div role="group" aria-label="Diagram view controls" className={cn("pointer-events-auto flex items-center gap-0.5 bg-white/95 dark:bg-slate-900/95", flowingPage ? "rounded-lg" : "rounded-xl border border-slate-200 px-1 py-1 shadow-sm dark:border-slate-700")}>
+        <div role="group" aria-label="Diagram view controls" className={cn("pointer-events-auto flex items-center gap-0.5 bg-[var(--studio-panel)]/95 backdrop-blur-sm", flowingPage ? "rounded-lg" : "rounded-xl border border-[var(--studio-line)] px-1 py-1 shadow-sm")}>
           {flowingPage && !isFullscreen && (
             <Button type="button" variant="ghost" size="icon-sm" className="h-11 w-11 rounded-lg text-slate-500 dark:text-slate-300" aria-label="Adjust visualization view" aria-expanded={viewControlsOpen} onClick={() => setViewControlsOpen((open) => !open)}>
               <SlidersHorizontal className="h-4 w-4" />

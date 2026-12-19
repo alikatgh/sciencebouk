@@ -1,5 +1,5 @@
 export const SCENE_STAGE_CLASS =
-  "scene-stage h-full w-full min-h-0 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+  "scene-stage studio-surface h-full w-full min-h-0 overflow-hidden rounded-2xl border"
 
 export type ScenePalette = {
   ink: string
@@ -7,14 +7,22 @@ export type ScenePalette = {
   faint: string
   hair: string
   grid: string
+  surface: string
+  surfaceSubtle: string
+  control: string
+  controlStroke: string
 }
 
 const FALLBACK: ScenePalette = {
-  ink: "#1e293b",
-  muted: "#64748b",
-  faint: "#94a3b8",
-  hair: "#e8edf2",
-  grid: "#eef2f6",
+  ink: "#131d35",
+  muted: "#4b5c76",
+  faint: "#7d8fa8",
+  hair: "#cbd6e6",
+  grid: "#e8eef6",
+  surface: "#ffffff",
+  surfaceSubtle: "#f3f6fb",
+  control: "#ffffff",
+  controlStroke: "#cbd6e6",
 }
 
 export function readScenePalette(el: Element): ScenePalette {
@@ -26,5 +34,9 @@ export function readScenePalette(el: Element): ScenePalette {
     faint: v("--scene-faint", FALLBACK.faint),
     hair: v("--scene-hair", FALLBACK.hair),
     grid: v("--scene-grid", FALLBACK.grid),
+    surface: v("--scene-surface", FALLBACK.surface),
+    surfaceSubtle: v("--scene-surface-subtle", FALLBACK.surfaceSubtle),
+    control: v("--scene-control", FALLBACK.control),
+    controlStroke: v("--scene-control-stroke", FALLBACK.controlStroke),
   }
 }

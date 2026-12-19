@@ -70,6 +70,7 @@ describe("SettingsContext helpers", () => {
     applySettingsToDocument(root, settings, "dark")
 
     expect(root.classList.contains("dark")).toBe(true)
+    expect(root.style.colorScheme).toBe("dark")
     expect(root.classList.contains("reduce-motion")).toBe(true)
     expect(root.classList.contains("high-contrast")).toBe(true)
     expect(root.classList.contains("color-blind")).toBe(true)

@@ -7,7 +7,7 @@ import { useLessonCopy } from "../teaching/lessonContent"
 import type { Variable, LessonStep } from "../teaching/types"
 import { VAR_COLORS } from "../teaching/types"
 import { interpolateSceneCopy, useSceneCopy } from "../../data/sceneCopy"
-import { SCENE_STAGE_CLASS } from "./sceneTheme"
+import { readScenePalette, SCENE_STAGE_CLASS } from "./sceneTheme"
 
 
 const F = "Manrope, sans-serif"
@@ -137,12 +137,13 @@ function D3GravityVisual({ m1, m2, r, force: _force, onVarChange, highlightedVar
     const m2Active = highlightedVar === 'm2'
     const rActive = highlightedVar === 'r'
 
+    const pal = readScenePalette(el)
     svg.select(".m1-circle").attr("fill", m1Active ? VAR_COLORS.primary : "#93bbfd")
     svg.select(".m1-glow").attr("opacity", m1Active ? 0.5 : 0)
     svg.select(".m2-circle").attr("fill", m2Active ? VAR_COLORS.secondary : "#fcd88e")
     svg.select(".m2-glow").attr("opacity", m2Active ? 0.5 : 0)
     svg.select(".dist-line")
-      .attr("stroke", rActive ? VAR_COLORS.tertiary : "#cbd5e1")
+      .attr("stroke", rActive ? VAR_COLORS.tertiary : pal.hair)
       .attr("stroke-width", rActive ? 4 : 2)
   }, [highlightedVar])
 
@@ -184,6 +185,7 @@ function D3GravityVisual({ m1, m2, r, force: _force, onVarChange, highlightedVar
         .style("display", "block")
         .attr("role", "img")
         .attr("aria-label", "Two masses with gravitational force — drag to explore")
+      const pal = readScenePalette(el)
       const g = svg.append("g")
 
       const cy = H / 2
@@ -191,7 +193,7 @@ function D3GravityVisual({ m1, m2, r, force: _force, onVarChange, highlightedVar
       // Distance line
       g.append("line").attr("class", "dist-line").attr("y1", cy).attr("y2", cy)
         .attr("data-drag-variable", "r").attr("aria-label", "Distance between the centers")
-        .attr("stroke", "#cbd5e1").attr("stroke-width", 2).attr("stroke-dasharray", "8 6")
+        .attr("stroke", pal.hair).attr("stroke-width", 2).attr("stroke-dasharray", "8 6")
 
       // Distance label
       g.append("text").attr("class", "dist-label").attr("y", cy - 55)
@@ -201,21 +203,21 @@ function D3GravityVisual({ m1, m2, r, force: _force, onVarChange, highlightedVar
       // Force arrows (right from m1)
       g.append("line").attr("class", "arrow-r").attr("y1", cy).attr("y2", cy)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Increase gravitational pull by reducing distance")
-        .attr("stroke", "#64748b").attr("stroke-width", 5).attr("stroke-linecap", "round")
-      g.append("polygon").attr("class", "arrow-r-head").attr("fill", "#64748b")
+        .attr("stroke", pal.muted).attr("stroke-width", 5).attr("stroke-linecap", "round")
+      g.append("polygon").attr("class", "arrow-r-head").attr("fill", pal.muted)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Change the distance that determines gravitational pull")
 
       // Force arrows (left from m2)
       g.append("line").attr("class", "arrow-l").attr("y1", cy).attr("y2", cy)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Increase gravitational pull by reducing distance")
-        .attr("stroke", "#64748b").attr("stroke-width", 5).attr("stroke-linecap", "round")
-      g.append("polygon").attr("class", "arrow-l-head").attr("fill", "#64748b")
+        .attr("stroke", pal.muted).attr("stroke-width", 5).attr("stroke-linecap", "round")
+      g.append("polygon").attr("class", "arrow-l-head").attr("fill", pal.muted)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Change the distance that determines gravitational pull")
 
       // Force result box
       g.append("rect").attr("class", "force-box").attr("y", cy + 55).attr("height", 40).attr("rx", 14)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Change force by reducing or increasing distance")
-        .attr("fill", "white").attr("stroke-width", 2.5)
+        .attr("fill", pal.control).attr("stroke-width", 2.5)
       g.append("text").attr("class", "force-label").attr("y", cy + 81)
         .attr("data-drag-variable", "r").attr("data-drag-direction", "-1").attr("aria-label", "Change the distance that determines this force")
         .attr("text-anchor", "middle").attr("font-size", ultraCompact ? 16 : compact ? 18 : 20).attr("font-weight", 800).attr("font-family", F)

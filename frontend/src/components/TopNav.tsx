@@ -10,6 +10,7 @@ import { BILLING_ENABLED, useBillingDisabledCopy } from "../config/billing"
 import { ErrorBoundary } from "./ErrorBoundary"
 import { Button } from "./ui/button"
 import { BrandMark } from "./BrandMark"
+import { ThemeToggle } from "./ThemeToggle"
 
 interface TopNavProps {
   left?: ReactNode
@@ -109,7 +110,7 @@ export function TopNav({ left, showBack, onBack }: TopNavProps): ReactElement {
   const closeMenu = () => setMenuOpen(false)
 
   return (
-    <header className="sticky top-0 z-50 flex-shrink-0 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+    <header className="studio-chrome sticky top-0 z-50 flex-shrink-0 border-b backdrop-blur">
       <div
         className="mx-auto flex min-h-[72px] max-w-7xl items-center gap-1.5 px-3 pb-2 pt-2 sm:gap-4 sm:px-6 lg:px-8"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 0.5rem)" }}
@@ -127,6 +128,7 @@ export function TopNav({ left, showBack, onBack }: TopNavProps): ReactElement {
 
         {/* Right */}
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           {isAuthenticated && user ? (
             <div className="relative flex items-center gap-1 sm:gap-2" ref={menuRef} onBlur={handleBlur}>
               {!isPro && (

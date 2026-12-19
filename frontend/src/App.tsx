@@ -454,6 +454,8 @@ export default function App(): ReactElement {
               onOpenProfile={handleOpenProfileHeader}
               onOpenAuth={handleOpenAuthHeader}
               onSelectEquation={selectEquation}
+              dark={resolvedTheme === "dark"}
+              onToggleTheme={toggleTheme}
             />
 
             <div className={`equation-content min-h-0 min-w-0 flex-1 ${isPhone ? "px-3 pb-5 pt-3" : "overflow-hidden p-3"}`}>

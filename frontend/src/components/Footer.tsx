@@ -10,7 +10,7 @@ export function Footer(): ReactElement {
   const linkClass = "inline-flex min-h-10 items-center text-sm text-slate-500 transition-colors hover:text-ocean dark:text-slate-400 dark:hover:text-white"
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <footer className="studio-chrome mt-auto border-t">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 2rem)" }}>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
           <div className="max-w-sm">

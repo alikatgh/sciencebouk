@@ -298,17 +298,17 @@ function D3MaxwellVisual({ wavelength, onVarChange, onAction }: Props): ReactEle
     g.select(".btn-field").attr("aria-pressed", String(mode === 1))
     g.select(".btn-wave").attr("aria-pressed", String(mode === 2))
     g.select(".btn1-bg")
-      .attr("fill", mode === 1 ? "#1e40af" : "#f1f5f9")
-      .attr("stroke", mode === 1 ? "#1e40af" : "#cbd5e1").attr("stroke-width", 1.5)
+      .attr("fill", mode === 1 ? "#315cdd" : "var(--scene-control)")
+      .attr("stroke", mode === 1 ? "#315cdd" : "var(--scene-control-stroke)").attr("stroke-width", 1.5)
     g.select(".btn1-txt")
       .attr("font-weight", mode === 1 ? 700 : 600)
-      .attr("fill", mode === 1 ? "#ffffff" : "#475569")
+      .attr("fill", mode === 1 ? "#ffffff" : "var(--scene-ink)")
     g.select(".btn2-bg")
-      .attr("fill", mode === 2 ? "#1e40af" : "#f1f5f9")
-      .attr("stroke", mode === 2 ? "#1e40af" : "#cbd5e1").attr("stroke-width", 1.5)
+      .attr("fill", mode === 2 ? "#315cdd" : "var(--scene-control)")
+      .attr("stroke", mode === 2 ? "#315cdd" : "var(--scene-control-stroke)").attr("stroke-width", 1.5)
     g.select(".btn2-txt")
       .attr("font-weight", mode === 2 ? 700 : 600)
-      .attr("fill", mode === 2 ? "#ffffff" : "#475569")
+      .attr("fill", mode === 2 ? "#ffffff" : "var(--scene-ink)")
 
     // Clear both mode groups
     g.select(".field-mode").selectAll("*").remove()
@@ -548,16 +548,16 @@ function D3MaxwellVisual({ wavelength, onVarChange, onAction }: Props): ReactEle
     // B area fill
     wm.append("path").attr("class", "b-area").attr("fill", "#059669").attr("fill-opacity", 0.08)
     // E wave path
-    wm.append("path").attr("class", "e-wave").attr("fill", "none").attr("stroke", "#1e40af").attr("stroke-width", 3)
+    wm.append("path").attr("class", "e-wave").attr("fill", "none").attr("stroke", "#3b82f6").attr("stroke-width", 3)
     // B wave path
-    wm.append("path").attr("class", "b-wave").attr("fill", "none").attr("stroke", "#059669").attr("stroke-width", 3)
+    wm.append("path").attr("class", "b-wave").attr("fill", "none").attr("stroke", "#10b981").attr("stroke-width", 3)
 
     // Labels
     if (!ultraCompact) {
       wm.append("text").attr("x", waveLeft - 8).attr("y", waveCenter - eAmplitude - 8)
-        .attr("font-size", waveFs * 1.3).attr("font-family", F).attr("font-weight", 700).attr("fill", "#1e40af").text("E")
+        .attr("font-size", waveFs * 1.3).attr("font-family", F).attr("font-weight", 700).attr("fill", "#3b82f6").text("E")
       wm.append("text").attr("x", waveLeft - 8).attr("y", waveCenter + bAmplitude + 20)
-        .attr("font-size", waveFs * 1.3).attr("font-family", F).attr("font-weight", 700).attr("fill", "#059669").text("B")
+        .attr("font-size", waveFs * 1.3).attr("font-family", F).attr("font-weight", 700).attr("fill", "#10b981").text("B")
     }
 
     // Propagation arrow
@@ -565,11 +565,11 @@ function D3MaxwellVisual({ wavelength, onVarChange, onAction }: Props): ReactEle
     const arrowX2 = Math.round(W * 0.878)
     const arrowY = waveCenter + Math.round(H * 0.318)
     wm.append("line").attr("x1", arrowX1).attr("y1", arrowY).attr("x2", arrowX2).attr("y2", arrowY)
-      .attr("stroke", "#1e293b").attr("stroke-width", 2.5)
+      .attr("stroke", "var(--scene-ink)").attr("stroke-width", 2.5)
     wm.append("polygon").attr("points", `${arrowX2 - 5},${arrowY - 7} ${arrowX2 + 10},${arrowY} ${arrowX2 - 5},${arrowY + 7}`)
-      .attr("fill", "#1e293b")
+      .attr("fill", "var(--scene-ink)")
     wm.append("text").attr("x", (arrowX1 + arrowX2) / 2).attr("y", arrowY + 22).attr("text-anchor", "middle")
-      .attr("font-size", waveFs).attr("font-family", F).attr("font-weight", 600).attr("fill", "#475569")
+      .attr("font-size", waveFs).attr("font-family", F).attr("font-weight", 600).attr("fill", "var(--scene-muted)")
       .text(ultraCompact ? "" : compact ? "k" : "Propagation (k)")
 
     // Wavelength indicator

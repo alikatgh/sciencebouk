@@ -196,7 +196,7 @@ function InformationChart({ prob, onVarChange }: InformationChartProps): ReactEl
                 x2={frame.xScale(tick)}
                 y1={frame.plotTop}
                 y2={frame.plotBottom}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
@@ -207,13 +207,13 @@ function InformationChart({ prob, onVarChange }: InformationChartProps): ReactEl
                 x2={frame.plotRight}
                 y1={frame.yScale(tick)}
                 y2={frame.yScale(tick)}
-                stroke="#f1f5f9"
+                stroke="var(--scene-grid)"
                 strokeDasharray="3 3"
               />
             ))}
 
-            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="#cbd5e1" />
-            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="#cbd5e1" />
+            <line x1={frame.plotLeft} x2={frame.plotRight} y1={frame.plotBottom} y2={frame.plotBottom} stroke="var(--scene-hair)" />
+            <line x1={frame.plotLeft} x2={frame.plotLeft} y1={frame.plotTop} y2={frame.plotBottom} stroke="var(--scene-hair)" />
 
             {fillPath && <path data-drag-variable="p" aria-label="Probability represented by the shaded entropy region" d={fillPath} fill={VAR_COLORS.primary} opacity={0.15} />}
             <path data-drag-variable="p" aria-label="Probability on the entropy curve" d={linePath} fill="none" stroke="#1e40af" strokeWidth={2.5} />
@@ -232,7 +232,7 @@ function InformationChart({ prob, onVarChange }: InformationChartProps): ReactEl
 
             {xTicks.map((tick) => (
               <g key={`tick-x-${tick}`}>
-                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="#cbd5e1" />
+                <line x1={frame.xScale(tick)} x2={frame.xScale(tick)} y1={frame.plotBottom} y2={frame.plotBottom + 6} stroke="var(--scene-hair)" />
                 <text x={frame.xScale(tick)} y={frame.plotBottom + 18} textAnchor="middle" fontSize="12" fill="#94a3b8">
                   {tick.toFixed(1)}
                 </text>
@@ -240,7 +240,7 @@ function InformationChart({ prob, onVarChange }: InformationChartProps): ReactEl
             ))}
             {yTicks.map((tick) => (
               <g key={`tick-y-${tick}`}>
-                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="#cbd5e1" />
+                <line x1={frame.plotLeft - 6} x2={frame.plotLeft} y1={frame.yScale(tick)} y2={frame.yScale(tick)} stroke="var(--scene-hair)" />
                 <text x={frame.plotLeft - 10} y={frame.yScale(tick) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">
                   {tick.toFixed(1)}
                 </text>
@@ -271,8 +271,8 @@ function InformationChart({ prob, onVarChange }: InformationChartProps): ReactEl
             aria-label="Probability of heads for future coin flips"
             className="flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white"
             style={{
-              backgroundColor: lastOutcome === "H" ? "#3b82f6" : lastOutcome === "T" ? "#10b981" : "#e2e8f0",
-              color: lastOutcome ? "white" : "#94a3b8",
+              backgroundColor: lastOutcome === "H" ? "#3b82f6" : lastOutcome === "T" ? "#10b981" : "var(--scene-control)",
+              color: lastOutcome ? "white" : "var(--scene-muted)",
             }}
           >
             {lastOutcome ?? "?"}

@@ -303,12 +303,13 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
     const el = containerRef.current
     if (!el) return
     const g = select(el).select("svg g")
+    const pal = readScenePalette(el)
     // Reset
     g.select(".sq-a").attr("stroke-width", 1.5).attr("stroke", VAR_COLORS.primary)
     g.select(".sq-b").attr("stroke-width", 1.5).attr("stroke", VAR_COLORS.secondary)
     g.select(".sq-c").attr("stroke-width", 1.5).attr("stroke", VAR_COLORS.result)
-    g.select(".tri").attr("stroke-width", 2.5).attr("stroke", "#1e293b")
-    g.select(".right-angle").attr("stroke-width", 1.5).attr("stroke", "#94a3b8")
+    g.select(".tri").attr("stroke-width", 2.5).attr("stroke", pal.ink)
+    g.select(".right-angle").attr("stroke-width", 1.5).attr("stroke", pal.faint)
 
     if (highlightedTerm === "sq-c") g.select(".sq-c").attr("stroke-width", 4)
     if (highlightedTerm === "tri") g.select(".tri").attr("stroke-width", 4)
@@ -382,7 +383,7 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
       // Triangle (on top of squares)
       g.append("polygon").attr("class", "tri")
         .attr("data-drag-variable", "b").attr("data-drag-variable-y", "a").attr("aria-label", "Triangle: drag horizontally for b and vertically for a")
-        .attr("fill", "#f8fafc").attr("fill-opacity", 0.85)
+        .attr("fill", pal.surfaceSubtle).attr("fill-opacity", 0.92)
         .attr("stroke", pal.ink).attr("stroke-width", 2.5).attr("stroke-linejoin", "round")
 
       // Right-angle marker
