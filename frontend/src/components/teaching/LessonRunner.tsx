@@ -91,7 +91,9 @@ export function LessonRunner({
   const hintId = useId()
   const finishHelpId = useId()
   const finishButtonRef = useRef<HTMLButtonElement>(null)
+  const insightRef = useRef<HTMLDivElement>(null)
   const previousCheckPassedRef = useRef(checkPassed)
+  const previousCompletedRef = useRef(stepCompleted)
   const step = steps[currentStepIndex]
   const isLastStep = currentStepIndex >= steps.length - 1
 
@@ -106,6 +108,13 @@ export function LessonRunner({
     if (checkPassed && !previousCheckPassedRef.current) finishButtonRef.current?.focus()
     previousCheckPassedRef.current = checkPassed
   }, [checkPassed])
+
+  useEffect(() => {
+    if (stepCompleted && !previousCompletedRef.current) {
+      insightRef.current?.scrollIntoView?.({ behavior: "smooth", block: "nearest" })
+    }
+    previousCompletedRef.current = stepCompleted
+  }, [stepCompleted])
 
   if (!step) return <div />
 
@@ -255,7 +264,7 @@ export function LessonRunner({
           )}
 
           {stepCompleted && (
-            <div className="mt-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div ref={insightRef} className="mt-2 border-t border-slate-200 pt-3 dark:border-slate-700">
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ocean" aria-hidden="true" />
                 <LessonMarkdown content={step.insight} className={textClass} {...markdownProps} />

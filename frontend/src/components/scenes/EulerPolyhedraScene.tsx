@@ -615,7 +615,7 @@ function D3EulerVisual({ counts, onUpdateVars, onAction }: EulerVisualProps): Re
   return (
     <div className={`${SCENE_STAGE_CLASS} flex flex-col`}>
       <div
-        className="flex flex-wrap items-center gap-1.5 border-b border-[var(--studio-line)] bg-[var(--studio-surface-subtle)]/70 px-3 py-2.5 pr-44"
+        className="flex flex-wrap items-center gap-1.5 border-b border-[var(--studio-line)] bg-[var(--studio-surface-subtle)]/70 px-3 py-2.5"
         role="group"
         aria-label="Choose a Platonic solid"
       >

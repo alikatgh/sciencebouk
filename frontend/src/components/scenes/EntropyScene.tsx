@@ -127,6 +127,7 @@ function buildLessons(lessonCopy: Record<string, Pick<LessonStep, "instruction" 
   {
     id: 'order',
     instruction: lessonCopy.order.instruction,
+    hint: lessonCopy.order.hint,
     highlightElements: ['temperature'],
     unlockedVariables: ['temperature'],
     successCondition: { type: 'value_reached', target: 'temperature', value: 0, tolerance: 0 },
@@ -146,6 +147,7 @@ function buildLessons(lessonCopy: Record<string, Pick<LessonStep, "instruction" 
   {
     id: 'arrow',
     instruction: lessonCopy.arrow.instruction,
+    hint: lessonCopy.arrow.hint,
     highlightElements: ['temperature'],
     unlockedVariables: ['temperature'],
     successCondition: { type: 'value_reached', target: 'temperature', value: 100, tolerance: 0 },
@@ -155,6 +157,7 @@ function buildLessons(lessonCopy: Record<string, Pick<LessonStep, "instruction" 
   {
     id: 'irreversible',
     instruction: lessonCopy.irreversible.instruction,
+    hint: lessonCopy.irreversible.hint,
     highlightElements: ['temperature'],
     unlockedVariables: ['temperature'],
     successCondition: { type: 'value_reached', target: 'temperature', value: 0, tolerance: 0 },

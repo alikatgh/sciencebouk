@@ -1,33 +1,33 @@
-# Schrodinger lesson copy
+# Schrodinger equation lesson copy
 
 <!-- Keep the ## step ids stable. Edit the Markdown below freely. -->
 
 ## ground-state
 ### instruction
-Start at n = 1, the ground state, then set n to 2. Compare the energy and the green probability-density peaks for the two states.
+Inspect the **n = 1** ground state inside the quantum well — adjust **n** or **L** slightly and notice why the particle can never sit motionless at zero energy.
 
 ### hint
-Select 2 below the plot, or move the n control to 2. The green density changes from one peak to two; the blue curve is the wave function.
+Look at the single arched standing wave **ψ₁(x)** and its probability cloud **|ψ₁(x)|²**, peaking dead-center with zero nodes inside the walls.
 
 ### insight
-The green curve is |ψ|², the probability density; the blue wave function can also be negative. Moving from n = 1 to n = 2 adds an interior node and raises the energy by a factor of four at the same box width.
+A confined quantum particle behaves like a guitar string pinned at both ends: only whole half-wavelengths fit inside the box. Because the wave cannot flatten to zero without vanishing completely, the particle retains nonzero **zero-point energy** even in its lowest state!
 
 ## increase-n
 ### instruction
-Increase n to 3. Count the interior nodes — places where the wave function and probability density are zero.
+Raise the quantum number **n** (to **n = 2**, **3**, or higher) and count both the new zero-probability **nodes** and the rapid jump in energy **Eₙ**.
 
 ### hint
-Select 3 or move n to 3. There are two interior nodes separating three probability-density peaks.
+Move slider **n** upward and notice how energy jumps by **n²** (from 1 → 4 → 9 → 16), not linearly.
 
 ### insight
-The nth state has n − 1 interior nodes and n probability-density peaks. At fixed box width its energy scales as n², so n = 3 has nine times the ground-state energy.
+Each extra node forces the wavefunction **ψₙ(x)** to bend more sharply, and sharper curvature means higher momentum and kinetic energy (**Eₙ ∝ n²/L²**). Notice the eerie quantum signature: at a node where **|ψ(x)|² = 0**, the particle can appear on either side yet is *never* detected right at the node.
 
 ## shrink-box
 ### instruction
-Now decrease box width L to 0.5. Watch the energy levels spread apart as the particle is confined to less space.
+Squeeze the box width **L** smaller while holding **n** fixed and watch the energy level shoot upward.
 
 ### hint
-Move L to 0.5 using its control or drag the right box wall left. Compare energies at the same n.
+Drag the well wall inward or lower slider **L** and observe the **1/L²** surge in energy.
 
 ### insight
-This is the Heisenberg Uncertainty Principle in action! Confining the particle to a smaller space (knowing its position better) forces it to have higher energy (more uncertain momentum). Energy scales as 1/L squared. This is why atoms don't collapse -- squeezing electrons closer to the nucleus would cost too much energy.
+Confining a quantum particle into a tighter space forces its wavelength shorter, raising momentum and energy (**Eₙ ∝ 1/L²**) — a direct manifestation of Heisenberg's uncertainty principle. Engineers exploit this exact effect in **quantum dot displays**, tuning nanoparticle size **L** to emit razor-pure red, green, or blue light.

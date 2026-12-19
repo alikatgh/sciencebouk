@@ -4,30 +4,30 @@
 
 ## touch
 ### instruction
-See the blue μ? That's the center. Drag it left or right.
+Drag the bell curve's center **μ** (mean) left and right and notice what moves — and what stays unchanged.
 
 ### hint
-Drag μ in the formula.
+Grab the dashed blue mean line (or the curve peak) and drag horizontally, or move the **μ** slider below.
 
 ### insight
-The whole curve shifts. μ is where the average is — the peak.
+The **mean (μ)** is purely a location parameter: it slides the entire distribution left or right without changing its width, height, or symmetry. Every point on the curve shifts by the exact same offset.
 
 ## width
 ### instruction
-Now drag σ to make the curve wider or narrower.
+Now adjust the standard deviation **σ** and watch the peak height react automatically as the curve widens or narrows.
 
 ### hint
-Drag σ upward for wider.
+Drag the shaded σ bands or slide **σ** higher and lower in the Variables panel.
 
 ### insight
-Bigger σ = more spread. Tiny σ = everyone clustered at the average.
+Total probability under any valid distribution must always equal **100% (area = 1)**. So when **σ** increases and spreads probability into the tails, the peak *must* drop lower to conserve total area — like pressing down on a fixed mound of clay.
 
 ## regions
 ### instruction
-Set σ=1 — the shaded region is 68% of all data.
+Compare the nested shaded zones (**±1σ**, **±2σ**, **±3σ**) as you tune **σ** and observe how quickly the tails vanish.
 
 ### hint
-Drag σ to 1.0.
+Adjust **σ** to around **1.5–2.0** and check the 68% / 95% / 99.7% probability bands centered on **μ**.
 
 ### insight
-68% within 1σ, 95% within 2σ, 99.7% within 3σ. Works for everything — heights, scores, manufacturing.
+Under a normal distribution, roughly **68%** of values fall within **±1σ**, **95%** within **±2σ**, and **99.7%** within **±3σ** (the **68–95–99.7 rule**). Thanks to the Central Limit Theorem, summing many small independent random effects naturally converges to this bell curve — from measurement noise to human heights.

@@ -639,10 +639,22 @@ summary:focus-visible {
   border-radius: 6px;
 }
 
-/* Prevent full-canvas SVG drag containers from flashing a neon border on mouse click
-   while keeping a subtle inset keyboard focus indicator. */
+/* Prevent double nested borders when VisualizationViewport already frames the desktop stage. */
+[data-testid="visualization-viewport"][data-flowing="false"] .scene-stage {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Prevent full-canvas SVG/stage containers from flashing a giant neon border on mouse click
+   while keeping a clean inset keyboard focus indicator on Tab navigation. */
+.scene-interaction-surface:focus,
 .scene-interaction-surface svg [tabindex]:focus:not(:focus-visible) {
   outline: none;
+}
+.scene-interaction-surface:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -3px;
+  border-radius: 14px;
 }
 .scene-interaction-surface svg [data-scene-drag="native"]:focus-visible {
   outline: 1.5px solid var(--studio-accent);

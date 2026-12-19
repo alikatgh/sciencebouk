@@ -1,33 +1,33 @@
-# Fluid lesson copy
+# Navier-Stokes fluid lesson copy
 
 <!-- Keep the ## step ids stable. Edit the Markdown below freely. -->
 
 ## watch-flow
 ### instruction
-Increase flow speed U to 3.0. Compare the faster flow with the starting setting, and notice how particles pass around the obstacle's sides.
+Drag the obstacle inside the fluid stream (or increase **flowSpeed**) and watch how velocity arrows and particles bend cleanly around it.
 
 ### hint
-Drag U in the formula or use its slider until it reads 3.0. Particle color indicates speed (red = fast).
+Adjust **flowSpeed** on the slider or drag the stream arrows horizontally across the tunnel.
 
 ### insight
-Fluid speeds up when squeezed through a narrow space. This is the same principle that makes wind howl between buildings and why a garden hose sprays faster when you pinch it.
+In smooth **laminar flow**, neighboring layers of fluid glide past one another in predictable streamlines without mixing. Even when you move the obstacle, the fluid smoothly parts ahead of it and rejoins behind it.
 
 ## change-viscosity
 ### instruction
-Drag the blue viscosity upward. Watch how the flow changes as the fluid gets thicker.
+Change the fluid's **viscosity (ν)** — compare thick honey (high viscosity) against watery air (low viscosity) — and watch the Reynolds number (**Re**) respond.
 
 ### hint
-Increase viscosity to see the boundary layer grow around the obstacle.
+Move the **viscosity** slider down toward low values and then up toward high values while watching the **Re** indicator.
 
 ### insight
-Higher viscosity means the fluid "sticks" more to surfaces. Honey (high viscosity) flows slowly around obstacles. Air (low viscosity) flows quickly. This is why airplane wings are so carefully shaped.
+The **Reynolds number (Re = UL/ν)** measures a tug-of-war between **inertia** (fluid wanting to keep rushing forward) and **viscosity** (internal friction damping out disturbances). High viscosity kills swirls before they can grow.
 
 ## turbulence
 ### instruction
-Raise flow speed U to 4.0. Read the Reynolds number: how does faster flow change the balance between inertia and viscosity?
+Push the flow into **turbulence** by cranking **flowSpeed** high and dropping **viscosity** low until **Re** climbs past the turbulent threshold.
 
 ### hint
-Set U to its maximum, 4.0. With viscosity held at your chosen setting, a larger U gives a larger Reynolds number.
+Raise **flowSpeed** high and lower **viscosity** toward its minimum so inertia completely overwhelms friction.
 
 ### insight
-Increasing speed raises the Reynolds number; lowering viscosity raises it too. High Reynolds number flows are more prone to turbulence, depending on the geometry. This simplified illustration helps compare those effects; it is not a full turbulence simulation.
+At high Reynolds numbers, tiny perturbations amplify into swirling eddies and chaotic wakes — **turbulence**. Navier–Stokes governs weather forecasting, jet wings, and blood flow, yet proving whether its 3D equations always stay smooth without blowing up remains a **$1,000,000 Millennium Prize Problem**.

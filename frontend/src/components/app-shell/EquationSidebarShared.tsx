@@ -63,6 +63,9 @@ export function EquationLibrarySearch({
             }
             setSearchExpanded(true)
             inputRef.current?.focus()
+            requestAnimationFrame(() => {
+              if (document.activeElement !== inputRef.current) inputRef.current?.focus()
+            })
           }}
         >
           {expanded ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}

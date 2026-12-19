@@ -290,15 +290,42 @@ export function VisualizationViewport({
       tabIndex={isFullscreen ? -1 : undefined}
       data-testid="visualization-viewport"
       data-fullscreen={isFullscreen ? "true" : "false"}
+      data-flowing={flowingPage ? "true" : "false"}
       className={cn(
         "relative h-full min-h-0",
         isFullscreen && "fixed inset-0 z-[90] h-[100dvh] bg-[var(--studio-canvas)] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]",
         className,
       )}
     >
-      <div className={cn("relative h-full min-h-0", isFullscreen && "studio-surface overflow-hidden rounded-[18px] border")}>
-      <div className={cn("pointer-events-none absolute z-10 flex", flowingPage ? "right-1 top-1" : "inset-x-0 top-2 justify-center px-3 sm:inset-x-auto sm:right-3 sm:top-3 sm:px-0")}>
-        <div role="group" aria-label="Diagram view controls" className={cn("pointer-events-auto flex items-center gap-0.5 bg-[var(--studio-panel)]/95 backdrop-blur-sm", flowingPage ? "rounded-lg" : "rounded-xl border border-[var(--studio-line)] px-1 py-1 shadow-sm")}>
+      <div
+        className={cn(
+          "relative flex h-full min-h-0 flex-col",
+          !flowingPage && "studio-surface overflow-hidden rounded-2xl border",
+          isFullscreen && "studio-surface overflow-hidden rounded-[18px] border",
+        )}
+      >
+      <div
+        className={cn(
+          flowingPage
+            ? "pointer-events-none absolute right-1 top-1 z-10 flex"
+            : "z-10 flex shrink-0 items-center justify-between gap-2 border-b border-[var(--studio-line)] bg-[var(--studio-surface-subtle)]/75 px-3 py-1.5",
+        )}
+      >
+        {!flowingPage && (
+          <span className="hidden truncate text-[11px] font-medium text-[var(--studio-muted)] sm:inline">
+            Drag diagram elements directly · ⌘/Ctrl + scroll to zoom
+          </span>
+        )}
+        <div
+          role="group"
+          aria-label="Diagram view controls"
+          className={cn(
+            "pointer-events-auto flex items-center gap-0.5",
+            flowingPage
+              ? "rounded-lg bg-[var(--studio-panel)]/95 backdrop-blur-sm"
+              : "ml-auto rounded-lg border border-[var(--studio-line)] bg-[var(--studio-control)] px-1 py-0.5",
+          )}
+        >
           {flowingPage && !isFullscreen && (
             <Button type="button" variant="ghost" size="icon-sm" className="h-11 w-11 rounded-lg text-slate-500 dark:text-slate-300" aria-label="Adjust visualization view" aria-expanded={viewControlsOpen} onClick={() => setViewControlsOpen((open) => !open)}>
               <SlidersHorizontal className="h-4 w-4" />
@@ -309,7 +336,7 @@ export function VisualizationViewport({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-lg dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-md dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Zoom out visualization"
             disabled={!canZoomOut}
             onClick={() => adjustZoom(-BUTTON_ZOOM_STEP)}
@@ -317,7 +344,7 @@ export function VisualizationViewport({
             <Minus className="h-3.5 w-3.5" />
           </Button>
           <span
-            className="min-w-[3.25rem] text-center text-xs font-semibold tabular-nums text-slate-500 sm:min-w-[3.1rem] sm:text-[10px] dark:text-slate-300"
+            className="min-w-[3.1rem] text-center text-xs font-semibold tabular-nums text-[var(--studio-muted)] sm:text-[11px]"
             aria-live="polite"
           >
             {zoomPercent}%
@@ -326,7 +353,7 @@ export function VisualizationViewport({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-lg dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-md dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Zoom in visualization"
             disabled={!canZoomIn}
             onClick={() => adjustZoom(BUTTON_ZOOM_STEP)}
@@ -337,7 +364,7 @@ export function VisualizationViewport({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-lg dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+            className="h-10 w-10 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 sm:h-7 sm:w-7 sm:rounded-md dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Reset visualization view"
             disabled={!canReset}
             onClick={resetZoom}
@@ -350,7 +377,7 @@ export function VisualizationViewport({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="h-11 w-11 rounded-lg text-slate-500 hover:bg-slate-100 sm:h-8 sm:w-8 dark:text-slate-300 dark:hover:bg-slate-800 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+              className="h-11 w-11 rounded-lg text-slate-500 hover:bg-slate-100 sm:h-7 sm:w-7 sm:rounded-md dark:text-slate-300 dark:hover:bg-slate-800 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
               aria-label={isFullscreen ? "Exit focused visualization mode" : "Enter focused visualization mode"}
               onClick={() => { interruptersRef.current.forEach((interrupt) => interrupt()); setIsFullscreen((previous) => !previous) }}
             >
@@ -362,9 +389,9 @@ export function VisualizationViewport({
       <div
         ref={scrollRef}
         className={cn(
-          "h-full overflow-auto",
+          "min-h-0 flex-1 overflow-auto",
           (!flowingPage || isFullscreen || zoom > DEFAULT_ZOOM) && "native-scroll overscroll-contain",
-          isFullscreen && "rounded-[28px]",
+          isZoomedOut && "bg-[var(--studio-canvas)]/60",
         )}
         style={mobileOptimized ? { touchAction: "pan-x pan-y" } : undefined}
         onWheel={handleWheel}

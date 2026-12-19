@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react"
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BookOpen, FlaskConical, ListChecks, PanelBottomOpen, PanelRightOpen } from "lucide-react"
+import { BookOpen, FlaskConical, ListChecks, PanelBottomOpen, PanelRightClose, PanelRightOpen } from "lucide-react"
 import { usePhoneLayout } from "../../hooks/usePhoneLayout"
 import { useDocumentVisibility } from "../../hooks/useDocumentVisibility"
 import { useContainerSize } from "../../hooks/useContainerSize"
@@ -770,14 +770,14 @@ export function TeachableEquation({
   const teachingContent = (
     <section aria-label="Equation workspace" className={cn("flex min-w-0 flex-col", !isPhone && "h-full min-h-0", !isPhone && !isNarrow && "studio-inspector")}>
       {!isPhone && !isNarrow && (
-        <div className="flex shrink-0 items-center justify-between px-5 pb-1 pt-4">
+        <div className="flex shrink-0 items-center justify-between px-4 pb-1 pt-3.5">
           <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900 dark:text-white"><FlaskConical className="h-4 w-4 text-ocean dark:text-blue-300" aria-hidden="true" />Your experiment</h3>
-          <Button variant="ghost" size="icon-sm" onClick={() => setTeachingPanelOpen(false)} aria-label="Hide teaching panel">
-            <PanelRightOpen className="h-4 w-4" />
+          <Button variant="ghost" size="icon-sm" onClick={() => setTeachingPanelOpen(false)} aria-label="Hide teaching panel" title="Hide teaching panel">
+            <PanelRightClose className="h-4 w-4" />
           </Button>
         </div>
       )}
-      <div className={cn("shrink-0 border-b border-[var(--studio-line)]", !isPhone && "px-3 py-3")} role="group" aria-label="Workspace sections">
+      <div className={cn("shrink-0 border-b border-[var(--studio-line)]", !isPhone && "px-3 py-2.5")} role="group" aria-label="Workspace sections">
         <div className={isPhone ? "grid" : "grid gap-1 rounded-xl border border-[var(--studio-line)] bg-[var(--studio-surface-subtle)] p-1"} style={{ gridTemplateColumns: "repeat(" + mobileTabOrder.length + ", minmax(0, 1fr))" }}>
           {mobileTabOrder.map((tab) => (
             <Button
@@ -788,10 +788,15 @@ export function TeachableEquation({
               aria-pressed={mobileTeachingTab === tab}
               className={isPhone ? cn("min-h-11 rounded-none border-b-2 px-2 text-base hover:bg-transparent", mobileTeachingTab === tab
                 ? "border-ocean font-semibold text-ocean dark:border-[#93b4ff] dark:text-[#93b4ff]"
-                : "border-transparent text-slate-600 dark:text-slate-300") : cn("min-h-10 rounded-lg px-2 text-sm", mobileTeachingTab === tab
+                : "border-transparent text-slate-600 dark:text-slate-300") : cn("min-h-9 rounded-lg px-2 text-sm", mobileTeachingTab === tab
                 ? "bg-[var(--studio-panel)] font-semibold text-ocean shadow-sm hover:bg-[var(--studio-panel)] dark:text-[#93b4ff] dark:hover:bg-[var(--studio-panel)]"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white")}
-              onClick={() => setMobileTeachingTab(tab)}
+              onClick={() => {
+                setMobileTeachingTab(tab)
+                if (tab === "lesson" && hasLessons && !lessonMode) {
+                  setLessonMode(true)
+                }
+              }}
             >
               {tab === "controls" ? <FlaskConical className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : tab === "learn" ? <BookOpen className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <ListChecks className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
               {tab === "controls" ? "Explore" : tab === "learn" ? "Learn" : "Lesson"}
@@ -800,7 +805,7 @@ export function TeachableEquation({
         </div>
       </div>
       <div key={mobileTeachingTab} className={isPhone ? "min-w-0" : "native-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"}>
-        <div className={isPhone ? "space-y-4 px-1 pb-4 pt-4" : "space-y-5 p-4"}>
+        <div className={isPhone ? "space-y-4 px-1 pb-4 pt-4" : mobileTeachingTab === "lesson" ? "space-y-3.5 p-3.5" : "space-y-5 p-4"}>
           {mobileTeachingTab === "controls" && <>{learnBlock}{variablesBlock}{experimentsBlock}{presetsBlock}</>}
           {mobileTeachingTab === "learn" && <>{learnBlock}{learnMoreBlock}</>}
           {mobileTeachingTab === "lesson" && <>{formulaStrip}{lessonBlock}{restartLessonBlock}{lessonMode && variablesBlock}{experimentsBlock}</>}
@@ -978,9 +983,10 @@ export function TeachableEquation({
       {!teachingPanelOpen && (
         <button
           onClick={() => setTeachingPanelOpen(true)}
-          className="flex-shrink-0 self-start rounded-l-lg border border-r-0 border-slate-200 bg-white px-1.5 py-3 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600 dark:border-slate-700 dark:bg-slate-800"
+          className="studio-surface flex-shrink-0 self-start rounded-l-xl border border-r-0 px-2 py-3 text-[var(--studio-muted)] transition hover:text-[var(--studio-ink)]"
           type="button"
           aria-label="Open teaching panel"
+          title="Open teaching panel"
         >
           <PanelRightOpen className="h-4 w-4" />
         </button>

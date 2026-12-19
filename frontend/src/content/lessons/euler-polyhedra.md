@@ -1,33 +1,33 @@
-# Euler polyhedra lesson copy
+# Euler's polyhedra lesson copy
 
 <!-- Keep the ## step ids stable. Edit the Markdown below freely. -->
 
 ## cube
 ### instruction
-Choose a different solid, then select the cube again. Count its corners (V), edges (E), and faces (F). Does V - E + F = 2?
+Click **Cube** in the top solid bar (switch to another solid first if Cube is already active) and rotate the 3D wireframe by dragging anywhere on the canvas.
 
 ### hint
-Select Tetrahedron, then Cube in the visualization. You can click the shape buttons or focus them and press Enter. A cube has 8 corners, 12 edges, and 6 faces: 8 - 12 + 6 = ?
+Tap **Tetrahedron** then **Cube** at the top of the visualization, and count its 8 corners (**V**), 12 edges (**E**), and 6 square faces (**F**).
 
 ### insight
-8 - 12 + 6 = 2. It works! But does it always work? Let's try other shapes.
+For a cube, **V − E + F = 8 − 12 + 6 = 2**. Even if you stretched the cube like clay or bent its edges, as long as you don't tear a hole through it, this alternating sum cannot change.
 
 ## try-others
 ### instruction
-Click different shapes in the visualization. Watch V, E, and F change. Does V - E + F always equal 2?
+Try switching to **Tetrahedron**, **Octahedron**, or **Dodecahedron** and inspect how **V**, **E**, and **F** trade off inside the bottom-left readout.
 
 ### hint
-Try the tetrahedron (4 - 6 + 4) or the octahedron (6 - 12 + 8).
+Click any other Platonic solid pill in the top bar — watch every individual count jump while **V − E + F** stays pinned to **2**.
 
 ### insight
-No matter which Platonic solid you pick, V - E + F = 2. This works for ANY convex polyhedron, not just the five Platonic solids.
+Adding a new edge either splits an existing face in two (**+1 E, +1 F**, net change 0) or reaches a new vertex (**+1 V, +1 E**, net change 0). Because every valid construction step cancels out in **V − E + F**, the **Euler characteristic χ = 2** is a topological invariant of every sphere-like 3D shape.
 
 ## icosahedron
 ### instruction
-Try the icosahedron -- the most complex Platonic solid with 20 faces. Verify the formula still holds.
+Now select **Icosahedron** (20 triangular faces, **V = 12**) and verify whether Euler's invariant still survives at high complexity.
 
 ### hint
-Select "Icosahedron": 12 - 30 + 20 = 2. If it is already selected, choose another solid and return to it.
+Click **Icosahedron** at the top right of the solid bar so **V** reaches **12** (with **E = 30**, **F = 20**).
 
 ### insight
-Even with 12 vertices, 30 edges, and 20 faces, V - E + F = 2. Euler discovered this invariant in 1758. It's one of the first results in topology -- the study of properties that don't change when you stretch or deform shapes.
+**12 − 30 + 20 = 2** — still exact! This single invariant launched the entire field of **topology**, and today it governs everything from 3D game mesh validation to carbon buckyballs (C₆₀) and viral capsid geometry.

@@ -293,7 +293,7 @@ export function SceneInteractionSurface({ children, variables, onVariableChange,
   }
 
   return (
-    <div ref={rootRef} className="scene-interaction-surface relative h-full min-h-0 w-full min-w-0 outline-none focus-visible:ring-2 focus-visible:ring-ocean"
+    <div ref={rootRef} className="scene-interaction-surface relative h-full min-h-0 w-full min-w-0 outline-none"
       role="group" aria-label="Interactive visualization canvas" aria-description="Drag shapes and values to adjust inputs. Drag the background to move the diagram. Hold Shift on a shared control to move the view instead. Arrow keys adjust a focused control. Reset view restores the canvas." tabIndex={0}
       style={{ touchAction: "none" }} onPointerDown={pointerDown} onPointerMove={pointerMove}
       onPointerDownCapture={captureStart} onPointerUpCapture={captureEnd} onPointerCancelCapture={captureEnd}

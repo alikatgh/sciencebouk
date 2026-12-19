@@ -4,30 +4,30 @@
 
 ## explore-real
 ### instruction
-Drag the blue a (the real part) to move the point left and right along the real axis.
+Drag the blue point horizontally along the **real axis (a)** and watch the vector length and rectangular form **a + bi** respond.
 
 ### hint
-Find the blue a in the formula and drag it.
+Grab the blue dot on the plane and drag left or right, or move slider **a**.
 
 ### insight
-The real part moves the point horizontally, just like a regular number line. Complex numbers extend math into two dimensions.
+Ordinary real numbers live on a 1D line — you can only scale or flip them (× −1). Adding the imaginary axis turns numbers into **2D arrows** on the complex plane, where every point encodes both a length (magnitude **|z|**) and a direction (angle **θ**).
 
 ## explore-imaginary
 ### instruction
-Now drag the yellow b (the imaginary part) to move the point up and down.
+Now drag the point vertically along the **imaginary axis (b)** and watch the polar angle **θ** rotate away from the horizontal axis.
 
 ### hint
-Drag the yellow b value in the formula.
+Drag the blue dot up or down, or move slider **b**.
 
 ### insight
-The imaginary axis is perpendicular to the real axis. Together they form the complex plane, where every point represents a complex number a + bi.
+"Imaginary" is a historical misnomer — the vertical axis is just the second coordinate needed to describe **rotation and oscillation** cleanly. Electrical engineers use **a + bi** (often written **a + bj**) for AC circuits, where the angle **θ** tracks phase shift between voltage and current.
 
 ## multiply-by-i
 ### instruction
-Set a to about 1 and b to 0, then use the "Multiply by i" button below the visualization. Watch what happens to the point.
+Click **× i** at the bottom-left of the diagram several times and watch what happens to the arrow's length and direction.
 
 ### hint
-Set a=1, b=0 to put the point on the real axis, then click the multiply-by-i button.
+Tap the **× i** pill button below the complex plane and watch the vector sweep through all four quadrants.
 
 ### insight
-Multiplying by i rotates the point exactly 90 degrees counterclockwise. Do it twice (i x i) and you've rotated 180 degrees, which is the same as multiplying by -1. That's why i squared equals -1!
+Multiplying any complex number by **i** rotates it **90° counterclockwise** without changing its length. Do it twice (**i²**), and you've rotated **180°** — landing at **−z**, which is the geometric reason **i² = −1**! Complex numbers unify algebra and 2D rotation into one arithmetic.

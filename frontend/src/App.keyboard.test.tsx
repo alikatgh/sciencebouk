@@ -24,7 +24,7 @@ vi.mock("./progress/useProgress", () => ({
     progressByEquation: new Map(), localSyncSignature: "[]",
   }),
 }))
-vi.mock("./lib/useFavorites", () => ({ toggleFavorite: vi.fn(), useIsFavorite: () => false }))
+vi.mock("./lib/useFavorites", () => ({ toggleFavorite: vi.fn(), useIsFavorite: () => false, useFavoriteIds: () => [] }))
 vi.mock("./components/sceneRegistry", () => ({ prefetchEquationScene: vi.fn().mockResolvedValue(undefined) }))
 vi.mock("./components/EquationVisualization", async () => {
   const { VisualizationViewport } = await import("./components/teaching/VisualizationViewport")

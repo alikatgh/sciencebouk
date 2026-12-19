@@ -4,30 +4,30 @@
 
 ## drag-x
 ### instruction
-Drag the blue x upward to increase it. Watch how log(x) grows slowly compared to x itself.
+Drag **x** along the base-10 logarithm curve and compare how fast **x** grows versus how slowly **log₁₀(x)** climbs.
 
 ### hint
-Find the blue x in the formula and drag it upward.
+Drag the blue dot on the curve to the right (or slide **x** from 10 toward 100) and compare the vertical height to the horizontal distance.
 
 ### insight
-Notice how x went from 20 to a bigger number, but log(x) barely changed? Logarithms grow incredibly slowly. Going from 10 to 100 only adds 1 to the log.
+A logarithm answers one simple question: *"How many times must I multiply 10 by itself to reach x?"* Jumping from 10 to 100 multiplies **x** by 10, yet **log₁₀(x)** only steps up by **+1**. Logarithms compress vast cosmic and microscopic scales onto a single human-sized ruler.
 
 ## product-rule
 ### instruction
-Now drag both x and y. Watch the bars: the bottom bar (log of x times y) always equals the sum of the top two bars.
+Now vary **y** as well and watch the green **log₁₀(x × y)** readout next to **log₁₀(x) + log₁₀(y)**.
 
 ### hint
-Change both x and y and compare the three colored bars.
+Move slider **y** (or drag the green bar) and watch the confirmation line inside the values panel stay locked in equality.
 
 ### insight
-This is the product rule of logarithms: log(xy) = log(x) + log(y). Multiplication becomes addition! This is why slide rules worked -- engineers could multiply by adding lengths.
+Multiplying **x × y** turns into **adding** their logarithms: **log(xy) = log(x) + log(y)**. Before electronic calculators, astronomers and navigators multiplied giant 8-digit numbers in seconds by looking up logs, adding them, and looking up the result — the exact trick behind slide rules.
 
 ## earthquake
 ### instruction
-Set x to 10 and y to 10. Their product is 100, but log(100) = log(10) + log(10) = just 2.
+Push **x** up to **100** to compare a magnitude-2 quake against a magnitude-1 quake (at **x = 10**).
 
 ### hint
-Set x=10, y=10 and look at the result.
+Drag **x** all the way to **100** on the slider or curve so **log₁₀(x)** reaches **2.00**.
 
 ### insight
-This is why the Richter scale uses logarithms. An earthquake of magnitude 8 is not "a little bigger" than magnitude 7 -- it's 10 times more powerful. Logarithms let us handle enormous ranges on a human-friendly scale.
+Every **+1** step on the Richter scale — or **+10 dB** in sound loudness, or **−1** unit of acid pH — represents a **10× jump** in raw physical intensity. Going from **log₁₀(10) = 1** to **log₁₀(100) = 2** adds just 1 to the exponent while multiplying the underlying amplitude by ten.

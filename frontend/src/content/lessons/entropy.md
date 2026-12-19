@@ -1,34 +1,43 @@
-# Entropy lesson copy
+# Second law of thermodynamics lesson copy
 
 <!-- Keep the ## step ids stable. Edit the Markdown below freely. -->
 
 ## order
 ### instruction
-Lower temperature T to 0. Compare the particle arrangements and entropy readout with the starting temperature.
+Cool the chamber all the way down to **T = 0** and observe the particles settle into a single crisp, ordered crystal lattice.
+
+### hint
+Drag the temperature slider **T** all the way left to **0**.
 
 ### insight
-At T = 0 this simplified model shows one ordered arrangement, so S = kᵦ ln 1 = 0. The model illustrates microstate counting rather than the full behavior of a real material.
+At **T = 0**, all particles occupy a single unique arrangement: **Ω = 1 microstate**. Since **S = k_B ln(1) = 0**, perfect crystalline order has **zero entropy** — there is only one microscopic way to build this macroscopic state.
 
 ## heat
 ### instruction
-Increase temperature T to 50. Compare the possible particle arrangements and entropy readout with the ordered model at T = 0.
+Now raise the temperature to **T = 50** and watch the faint ghost trails reveal how many distinct microscopic arrangements become accessible.
 
 ### hint
-Move the T slider or drag T in the formula until it reads 50. A small change near 0 is not enough to complete this step.
+Slide **T** to **50** and watch the microstate count **Ω** climb exponentially.
 
 ### insight
-More thermal energy means more possible arrangements. Entropy climbs as disorder grows.
+Heating injects kinetic energy, letting particles explore vastly more positions and velocities. Because **Ω** multiplies rapidly with energy, Boltzmann's formula **S = k_B ln Ω** measures how many hidden microscopic arrangements correspond to the same macroscopic scene.
 
 ## arrow
 ### instruction
-Push T to 100. Compare the number of possible arrangements with the cold model.
+Push temperature all the way to **T = 100** to see the chamber completely mixed across thousands of possible microstates.
+
+### hint
+Move slider **T** all the way right to **100**.
 
 ### insight
-At the maximum setting, this model assigns its largest microstate count and entropy. The displayed arrangements are examples, not every possible microstate.
+Why does perfume spread across a room and never spontaneously re-gather in the bottle? Not because physics forbids the reverse path, but because **disordered arrangements outnumber ordered ones by astronomical factors** — probability alone gives time its one-way **arrow**.
 
 ## irreversible
 ### instruction
-Bring T back to 0 and compare the entropy readout with the hot model. What is this illustration leaving out?
+Cool the chamber back down to **T = 0** to restore order — and think about what had to happen outside the box to make that possible.
+
+### hint
+Drag **T** back down to **0** to finish the cycle.
 
 ### insight
-The model returns to its ordered arrangement when cooled. A real system can also lose entropy by transferring heat to its surroundings; the Second Law concerns the total entropy of an isolated system, including those surroundings.
+You *can* lower entropy locally (just like your refrigerator or living cells do), **only by exporting even more heat and entropy into the surroundings**. Across any isolated system — including the entire universe — total entropy never decreases: **ΔS ≥ 0**.

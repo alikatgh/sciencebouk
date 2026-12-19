@@ -183,6 +183,10 @@ export default function App(): ReactElement {
     [setSidebarOpenAndPersist],
   )
   const handleGoHome = useCallback(() => navigate("/"), [navigate])
+  const handleOpenDashboard = useCallback(() => {
+    setDrawerOpen(false)
+    navigate("/dashboard")
+  }, [navigate])
   const handleOpenProfile = useCallback(() => {
     setDrawerOpen(false)
     navigate("/profile")
@@ -435,6 +439,7 @@ export default function App(): ReactElement {
             onToggleSidebar={handleToggleSidebar}
             onToggleTheme={toggleTheme}
             onGoHome={handleGoHome}
+            onOpenDashboard={handleOpenDashboard}
             onOpenProfile={handleOpenProfile}
             onOpenAuth={handleOpenAuthSidebar}
             onOpenPro={handleOpenPro}

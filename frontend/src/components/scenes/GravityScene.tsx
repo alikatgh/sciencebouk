@@ -25,6 +25,7 @@ function buildLessons(lessonCopy: Record<string, Pick<LessonStep, "instruction" 
   {
     id: 'touch',
     instruction: lessonCopy.touch.instruction,
+    hint: lessonCopy.touch.hint,
     highlightElements: ['r'],
     unlockedVariables: ['r'],
     lockedVariables: ['m1', 'm2'],
@@ -35,16 +36,18 @@ function buildLessons(lessonCopy: Record<string, Pick<LessonStep, "instruction" 
   {
     id: 'distance',
     instruction: lessonCopy.distance.instruction,
+    hint: lessonCopy.distance.hint,
     highlightElements: ['r'],
     unlockedVariables: ['r'],
     lockedVariables: ['m1', 'm2'],
-    successCondition: { type: 'variable_changed', target: 'r' },
+    successCondition: { type: 'value_reached', target: 'r', value: 8, tolerance: 1.5 },
     celebration: 'subtle',
     insight: lessonCopy.distance.insight,
   },
   {
     id: 'break-it',
     instruction: lessonCopy["break-it"].instruction,
+    hint: lessonCopy["break-it"].hint,
     highlightElements: ['m1', 'm2', 'r'],
     unlockedVariables: ['m1', 'm2', 'r'],
     successCondition: { type: 'value_reached', target: 'r', value: 1.5, tolerance: 0.2 },

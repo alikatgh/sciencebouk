@@ -4,30 +4,30 @@
 
 ## strike-price
 ### instruction
-The blue curve is the call option price. Drag the strike price K to see how it affects the option value. Higher K means the right to buy is less valuable (you'd have to pay more).
+Vary the stock price **S** relative to the strike price **K** and watch the smooth call option curve stay above the sharp intrinsic payoff kink **max(S − K, 0)**.
 
 ### hint
-Drag the blue K in the formula to change the strike price. Watch how the call curve shifts.
+Move slider **S** below **K** ("out of the money") and then above **K** ("in the money") while watching the vertical gap between the curve and the dashed payoff line.
 
 ### insight
-The call option (right to BUY) gets cheaper as the strike price rises, because a higher strike means you'd pay more to exercise. The put option (right to SELL) does the opposite. The dashed lines show the "intrinsic value" -- what the option would be worth if it expired right now.
+A European call option gives you the **right, not the obligation**, to buy stock at strike **K**. Even when **S < K** (zero immediate payoff), the option still trades above $0 because the stock *might* rally before expiration — that extra cushion is **time value**.
 
 ## volatility
 ### instruction
-Now drag volatility (sigma) upward. This is the key insight of Black-Scholes: uncertainty has measurable value.
+Raise market **volatility (σ)** and watch the entire option price curve lift upward — even though the stock's current price **S** hasn't moved a cent.
 
 ### hint
-Increase the yellow sigma. Watch both curves rise.
+Slide **σ** upward (e.g. from **0.20** toward **0.60**) and watch the option value climb across every strike.
 
 ### insight
-Higher volatility means the stock price could swing wildly. For an option buyer, this is pure upside -- if the stock goes way up, you profit; if it goes way down, you just don't exercise. More uncertainty = more valuable options. This is why options get expensive before earnings reports.
+Volatility helps an option buyer because payoffs are **asymmetric**: huge upside rallies earn unbounded profit, while crashes are floored at **$0** (you simply don't exercise). More uncertainty therefore makes optionality strictly **more valuable** — an insight that applies to startups and R&D bets as much as Wall Street.
 
 ## time-decay
 ### instruction
-Drag T (time to expiry) toward zero. Watch how the smooth option price curve approaches the sharp "hockey stick" of intrinsic value.
+Shrink time to expiration **T** down toward **0** and watch the smooth option curve collapse down onto the sharp dashed payoff line.
 
 ### hint
-Decrease the green T toward 0.01 and watch the curves change shape.
+Slide **T** down toward **0.05–0.1 yr** (and optionally toggle **Greeks** to inspect Delta and Gamma).
 
 ### insight
-As expiration approaches, the "time value" of the option evaporates. The smooth curve collapses into a sharp corner at the strike price. This is "theta decay" -- options lose value every day just from the passage of time. The Black-Scholes formula quantifies exactly how much.
+As expiration nears, there is less time left for a lucky move, so **time value melts away** (known as **Theta decay**) until at **T = 0** only intrinsic value **max(S − K, 0)** remains. Black–Scholes priced this dynamically by showing a continuously rebalanced stock-and-bond portfolio can replicate the option's exact risk.

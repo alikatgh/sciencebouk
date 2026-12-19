@@ -4,30 +4,30 @@
 
 ## max-entropy
 ### instruction
-Set p to 0.50 -- the fair coin. Notice the entropy is at its maximum: 1 bit.
+Set the coin bias **p** right to **0.50** (a fair 50/50 coin) and observe where Shannon entropy **H(p)** sits on the curve.
 
 ### hint
-Drag p to 0.50.
+Drag the red point to the very top peak of the arch at **p = 0.50** so **H** reaches **1.00 bit**.
 
 ### insight
-When p=0.5, you have maximum uncertainty. You need exactly 1 bit (one yes/no question) to determine the outcome. This is why a fair coin flip is the fundamental unit of information.
+A fair coin is maximally unpredictable: before you look, you have zero advantage guessing Heads or Tails, so learning the outcome delivers exactly **1 full bit** of information — the highest possible entropy for any binary event.
 
 ## low-entropy
 ### instruction
-Now drag p to 0.99 -- an almost-certain outcome. Watch entropy drop to nearly zero.
+Bias the coin strongly toward certainty by sliding **p** near **0.95** (or **0.05**) and watch **H(p)** collapse toward zero.
 
 ### hint
-Drag p all the way up to 0.99.
+Drag **p** out toward the far right (**p ≥ 0.9**) or far left (**p ≤ 0.1**) of the curve.
 
 ### insight
-When the outcome is almost certain, there is almost no information in learning it. Asking "Will the sun rise tomorrow?" gives you almost zero bits of information.
+If a coin lands Heads 95% of the time, you already expect Heads before it flips — seeing Heads carries almost no surprise. Low-entropy data is **redundant and highly compressible**: ZIP, PNG, and video codecs work by squeezing out predictable patterns until every remaining bit carries real surprise.
 
 ## explore-curve
 ### instruction
-Explore the full curve. Notice it is perfectly symmetric around p=0.5.
+Sweep **p** smoothly across the entire interval from **0** to **1** and notice the perfect symmetry **H(p) = H(1 − p)**.
 
 ### hint
-Drag p around to see how entropy changes across the full range.
+Slide **p** from one side of **0.5** to the other and verify that a 90%-Heads coin has the exact same entropy as a 90%-Tails coin.
 
 ### insight
-Shannon's key insight: information equals surprise. The most informative message is the one you least expected. This idea powers everything from ZIP files to 5G networks.
+Shannon's entropy **H = −Σ pᵢ log₂ pᵢ** depends only on the *probabilities*, never on the labels "Heads" or "Tails". It defines the **fundamental speed limit of data compression** (no lossless compressor can average fewer than **H** bits per symbol) and anchors modern cross-entropy loss in machine learning.

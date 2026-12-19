@@ -1,33 +1,33 @@
-# Maxwell lesson copy
+# Maxwell's equations lesson copy
 
 <!-- Keep the ## step ids stable. Edit the Markdown below freely. -->
 
 ## field-lines
 ### instruction
-Move either the positive (+) or negative (-) charge to bend the electric field lines connecting them.
+Drag the positive (**+**) or negative (**−**) electric charge across the canvas and watch the surrounding electric field lines bend instantaneously to match.
 
 ### hint
-Drag a charge to a new position, or focus it and use an arrow key. The step advances after you move it.
+Grab either colored charge circle and move it (or focus the field and press Arrow keys).
 
 ### insight
-Field lines flow from positive to negative charges. The closer the charges, the stronger the field between them. This is Coulomb's law in action.
+Gauss's law tells us electric charges act as **sources and sinks** of the electric field: field lines radiate outward from positive charges and terminate on negative ones. Far from being empty space, the region around a charge carries real directional force and stored energy.
 
 ## em-wave
 ### instruction
-Switch to EM Wave mode. Compare it with the static field: electric (blue) and magnetic (green) waves travel together, in phase.
+Switch the view to **Electromagnetic Wave** to watch perpendicular electric (**E**) and magnetic (**B**) fields drive each other forward through space.
 
 ### hint
-Select the "EM Wave" button at the top to switch views. If it is already selected, switch to Field Lines first, then return. You can also focus the buttons and press Enter.
+Click the **EM Wave** button inside the visualization to switch from static field lines to a propagating light wave.
 
 ### insight
-A changing electric field creates a magnetic field, and vice versa. This self-sustaining dance is an electromagnetic wave -- light, radio, WiFi, X-rays are all the same phenomenon at different wavelengths.
+Maxwell discovered the missing symmetry of electromagnetism: a changing **B** field creates a curling **E** field (Faraday), and a changing **E** field creates a curling **B** field (Ampère–Maxwell). Locked together at 90°, they leapfrog through empty space at **c = 1/√(μ₀ε₀) ≈ 3 × 10⁸ m/s** — proving **light itself is an electromagnetic wave**.
 
 ## wavelength
 ### instruction
-Drag the wavelength slider to see different types of electromagnetic radiation. Short wavelength = high energy (like X-rays). Long wavelength = low energy (like radio).
+Adjust **wavelength (λ)** while watching the propagating **E** and **B** waves and see how frequency **f = c / λ** responds inversely.
 
 ### hint
-Drag the wavelength slider in the formula or in the visualization.
+Drag the wavelength handle or move the **wavelength** slider below and watch the wave crests compress or stretch.
 
 ### insight
-Maxwell's equations predict that all electromagnetic waves travel at the speed of light. When Maxwell calculated this speed from electric and magnetic constants, he realized light itself must be an electromagnetic wave. One equation unified electricity, magnetism, and optics.
+Every wireless signal on Earth — radio, Wi-Fi, microwaves, infrared, visible light, X-rays, and gamma rays — obeys the exact same Maxwell equations and travels at **c** in vacuum. The only difference between a radio wave and an X-ray is **wavelength λ** (and its inverse frequency **f = c/λ**).
