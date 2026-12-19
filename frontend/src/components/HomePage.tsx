@@ -7,6 +7,7 @@ import { Progress } from "./ui/progress"
 import { ErrorBoundary } from "./ErrorBoundary"
 import { TopNav } from "./TopNav"
 import { Footer } from "./Footer"
+import { AndroidTestersSection } from "./AndroidTestersSection"
 import { DailyChallengeCard } from "./DailyChallengeCard"
 import { AutoFitDeferredInlineMath } from "./math/AutoFitDeferredInlineMath"
 import { activeSubjects, getSubject, inactiveSubjects } from "../data/subjects"
@@ -118,8 +119,9 @@ export function HomePage(): ReactElement {
 
   useEffect(() => {
     setSelectedSubject(null)
-    if (location.hash === "#subjects-section") {
-      const frame = requestAnimationFrame(() => document.getElementById("subjects-section")?.scrollIntoView())
+    if (location.hash === "#subjects-section" || location.hash === "#android-beta") {
+      const targetId = location.hash.slice(1)
+      const frame = requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView())
       return () => cancelAnimationFrame(frame)
     }
   }, [location.key, location.hash])
@@ -326,6 +328,8 @@ export function HomePage(): ReactElement {
                 ))}
               </div>
             </section>
+
+            <AndroidTestersSection />
 
             <DailyChallengeCard onOpenEquation={openEquation} />
           </>

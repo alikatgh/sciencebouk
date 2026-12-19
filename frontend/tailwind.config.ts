@@ -11,12 +11,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#17213a",
-        mist: "#f3f6fb",
-        ocean: "#315cdd",
-        aqua: "#167c66",
-        sunrise: "#ffd56a",
-        ember: "#ff9f6b",
+        ink: "#111827",
+        mist: "#f7f6f2",
+        ocean: "#2249d6",
+        aqua: "#0f766e",
+        sunrise: "#f59e0b",
+        ember: "#ea580c",
       },
       fontFamily: {
         display: ['"Manrope"', "sans-serif"],

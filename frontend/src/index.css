@@ -5,20 +5,22 @@
 :root {
   color-scheme: light;
   --font-body: "IBM Plex Sans", sans-serif;
-  --studio-canvas: #f4f7fb;
-  --studio-chrome: #f8fafd;
+  --studio-canvas: #f7f6f2;
+  --studio-chrome: #fbfaf7;
   --studio-panel: #ffffff;
-  --studio-surface-subtle: #f1f5fb;
+  --studio-surface-subtle: #f2f0e9;
   --studio-control: #ffffff;
-  --studio-line: #dce4f0;
-  --studio-border-strong: #c5d1e3;
-  --studio-ink: #131d35;
-  --studio-muted: #4b5c76;
-  --studio-accent: #2c55d4;
-  --studio-tint: #e8efff;
-  --slider-fill: #2c55d4;
-  --slider-unfilled: #dce4f0;
-  --slider-thumb-border: #9fb0ca;
+  --studio-line: #e2dfd6;
+  --studio-border-strong: #cbc6b8;
+  --studio-ink: #111827;
+  --studio-muted: #4b5565;
+  --studio-accent: #2249d6;
+  --studio-tint: #ebf0ff;
+  --studio-emerald: #0f766e;
+  --studio-amber: #b45309;
+  --slider-fill: #2249d6;
+  --slider-unfilled: #dcd9cf;
+  --slider-thumb-border: #9aa6be;
   color: var(--studio-ink);
   background: var(--studio-canvas);
   font-family: var(--font-body);
@@ -32,22 +34,24 @@
 
 .dark {
   color-scheme: dark;
-  --studio-canvas: #0c1424;
-  --studio-chrome: #0f1728;
-  --studio-panel: #141f33;
-  --studio-surface-subtle: #1a2740;
-  --studio-control: #1e2d48;
-  --studio-line: #263652;
-  --studio-border-strong: #374c70;
-  --studio-ink: #eaf1fc;
-  --studio-muted: #9eb0cb;
-  --studio-accent: #7aa2ff;
-  --studio-tint: #1c2e54;
+  --studio-canvas: #090f1d;
+  --studio-chrome: #0c1426;
+  --studio-panel: #10192d;
+  --studio-surface-subtle: #16223a;
+  --studio-control: #1a2844;
+  --studio-line: #21314d;
+  --studio-border-strong: #32476b;
+  --studio-ink: #f1f5fd;
+  --studio-muted: #98abc8;
+  --studio-accent: #6e9bff;
+  --studio-tint: #17284c;
+  --studio-emerald: #34d399;
+  --studio-amber: #fbbf24;
   color: var(--studio-ink);
   background: var(--studio-canvas);
-  --slider-fill: #7aa2ff;
-  --slider-unfilled: #2b3c5a;
-  --slider-thumb-border: #627aa3;
+  --slider-fill: #6e9bff;
+  --slider-unfilled: #263654;
+  --slider-thumb-border: #5f77a3;
 }
 
 html {
@@ -128,27 +132,27 @@ section .katex {
 }
 
 .scene-stage {
-  --scene-ink: #131d35;
-  --scene-muted: #4b5c76;
-  --scene-faint: #7d8fa8;
-  --scene-hair: #cbd6e6;
-  --scene-grid: #e8eef6;
+  --scene-ink: #111827;
+  --scene-muted: #4b5565;
+  --scene-faint: #7a8394;
+  --scene-hair: #d4d0c5;
+  --scene-grid: #ece9e1;
   --scene-surface: #ffffff;
-  --scene-surface-subtle: #f3f6fb;
+  --scene-surface-subtle: #f5f3ec;
   --scene-control: #ffffff;
-  --scene-control-stroke: #cbd6e6;
+  --scene-control-stroke: #d4d0c5;
 }
 
 .dark .scene-stage {
-  --scene-ink: #eaf1fc;
-  --scene-muted: #9eb0cb;
-  --scene-faint: #6c80a1;
-  --scene-hair: #2d4061;
-  --scene-grid: #1c2a44;
-  --scene-surface: #141f33;
-  --scene-surface-subtle: #1a2740;
-  --scene-control: #1e2d48;
-  --scene-control-stroke: #3b5178;
+  --scene-ink: #f1f5fd;
+  --scene-muted: #98abc8;
+  --scene-faint: #687c9e;
+  --scene-hair: #293b5c;
+  --scene-grid: #18253d;
+  --scene-surface: #10192d;
+  --scene-surface-subtle: #16223a;
+  --scene-control: #1a2844;
+  --scene-control-stroke: #354a70;
 }
 
 @layer components {

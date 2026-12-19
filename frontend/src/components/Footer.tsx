@@ -20,6 +20,7 @@ export function Footer(): ReactElement {
           </div>
           <nav aria-label="Footer" className="grid grid-cols-3 gap-x-5 gap-y-0 sm:gap-x-8 md:grid-cols-4">
             <Link to="/#subjects-section" className={linkClass}>Library</Link>
+            <Link to="/#android-beta" className={linkClass}>Android Beta</Link>
             <Link to="/help" className={linkClass}>Help</Link>
             <Link to="/about" className={linkClass}>About</Link>
             <Link to="/pro" className={linkClass}>{BILLING_ENABLED ? "Pro" : billingDisabledCopy.badge}</Link>
