@@ -1617,6 +1617,25 @@ class DashboardTests(AuthProgressBase):
         response = self.client.get('/api/analytics/dashboard/')
         self.assertEqual(response.json()['currentStreak'], 5)
 
+    @patch('courses.views.timezone.now')
+    def test_dashboard_streak_preserves_yesterday_before_todays_activity(self, mock_now):
+        today = datetime(2026, 6, 22, 9, 0, 0, tzinfo=timezone.get_current_timezone())
+        mock_now.return_value = today
+        for offset in (1, 2):
+            event = LearningEvent.objects.create(
+                user=self.pro_user,
+                equation=self.eq1,
+                event_type='view',
+            )
+            LearningEvent.objects.filter(pk=event.pk).update(
+                created_at=today - timedelta(days=offset),
+            )
+        self._auth_as(self.pro_user)
+        response = self.client.get('/api/analytics/dashboard/')
+        body = response.json()
+        self.assertEqual(body['currentStreak'], 2)
+        self.assertFalse(body['streakActiveToday'])
+
     def test_dashboard_free_user_error_message(self):
         self._auth_as(self.free_user)
         response = self.client.get('/api/analytics/dashboard/')

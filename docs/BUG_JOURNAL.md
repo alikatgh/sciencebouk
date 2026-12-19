@@ -18,6 +18,12 @@ Global rules: `~/.claude/CLAUDE.md`.
 
 ---
 
+### 2026-12-19 — Lesson tab hid live formula, completion dead-ended, dashboard paywalled in beta, and font/Pythagoras bugs
+- **Symptom:** Guided lessons hid the formula and ended with only Replay; `/dashboard` blocked all beta users behind `RequirePro`; `LearnMorePanel` `<a href>` reloaded the SPA; `PythagorasScene` had SVG/panel rounding drift and capped drag at 7 (max 12); `index.css` render-blocked on 13 Google Fonts; backend `upload_avatar` lacked profile guard and dashboard streak reset at midnight.
+- **Cause:** `TeachableEquation` omitted `formulaStrip` on the Lesson tab; `LessonRunner` lacked path/prereq recommendation; `main.tsx`/`Dashboard.tsx` gated on `isPro`; `PythagorasScene` used `sqrt`-squared `cVal * cVal` and hardcoded clamp `7`; `accounts/views.py` accessed `request.user.profile` directly; `learning_dashboard` only started streaks on `today`.
+- **Fix:** Wired `formulaStrip` + `coreResults` + `nextRecommendation` into `TeachableEquation`/`LessonRunner`; unlocked `/dashboard` with local `streak.ts` + `learningPaths.ts`; switched `LearnMorePanel` to router `<Link>`; fixed `PythagorasScene` exact `a²+b²` formatting and drag clamp `12`; lazy-loaded optional fonts in `SettingsContext`; guarded `upload_avatar` with `get_or_create`, unified `accounts/permissions.py` (`r3-arch H3`), and preserved yesterday-active streaks in `courses/views.py`.
+- **Lesson:** Keep the live formula visible during guided lessons, never paywall local progress when billing is off, avoid `sqrt` round-trips for integer/decimal sums, and guard every `request.user.profile` write path.
+
 ### 2026-06-27 — Terms popup registry had 4 entries
 - **Symptom:** `terms.json` only covered auth roles from ARCHITECTURE.md; equation variables had no popups.
 - **Cause:** `build_terms_registry.py` only parsed markdown glossaries/bullets; sciencebouk terms live in `equations.json` + `whatItMeans.ts`.

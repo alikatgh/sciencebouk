@@ -61,13 +61,22 @@ describe("subjectResults", () => {
     expect(formatResultValue(0.0001)).toBe("1.00e-4")
   })
 
-  it("only maps equations that reduce to an honest scalar", () => {
-    // every mapped id is a subject equation (18-81) with a compute fn
-    for (const [id, result] of Object.entries(subjectResults)) {
-      expect(Number(id)).toBeGreaterThanOrEqual(18)
-      expect(Number(id)).toBeLessThanOrEqual(81)
+  it("covers all 64 subject equations (18-81) with an honest scalar", () => {
+    // every subject equation (18-81) has a live curve compute fn
+    for (let id = 18; id <= 81; id += 1) {
+      const result = subjectResults[id]
+      expect(result, `Missing subjectResult for equation ${id}`).toBeDefined()
       expect(typeof result.compute).toBe("function")
       expect(result.symbol.length).toBeGreaterThan(0)
     }
+    expect(subjectResults[18].compute({ n: 10 })).toBe(100)
+    expect(subjectResults[48].compute({ gc: 50 })).toBeCloseTo(85.4, 1)
+    expect(subjectResults[50].compute({ alpha: 1, beta: 0.1, x: 40 })).toBeCloseTo(0, 6)
+    expect(subjectResults[52].compute({ P: 50 })).toBe(0)
+    expect(subjectResults[56].compute({ T: 4.5 })).toBeCloseTo(1.5, 6)
+    expect(subjectResults[63].compute({ p: 0.5 })).toBe(2)
+    expect(subjectResults[63].compute({ p: 1 })).toBeNaN()
+    expect(subjectResults[75].compute({ rho: 2, k: 1 })).toBe(1)
+    expect(subjectResults[77].compute({ lam: -3 })).toBe(3)
   })
 })

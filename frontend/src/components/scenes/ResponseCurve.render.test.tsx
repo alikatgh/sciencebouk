@@ -41,7 +41,7 @@ describe("ResponseCurve render smoke", () => {
   })
 
   it("returns null (no crash) for an equation without a computed result", () => {
-    const { container } = render(<ResponseCurve equationId={18} variables={[v("n", 1, 100, 8)]} vars={{ n: 8 }} />)
+    const { container } = render(<ResponseCurve equationId={9999} variables={[v("n", 1, 100, 8)]} vars={{ n: 8 }} />)
     expect(container.querySelector("svg")).toBeNull()
   })
 

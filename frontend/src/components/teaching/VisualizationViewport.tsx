@@ -226,11 +226,16 @@ export function VisualizationViewport({
   useEffect(() => {
     if (!isFullscreen || typeof document === "undefined") return
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
+    const savedScrollY = window.scrollY
+    const root = document.documentElement
+    const previousOverscroll = root.style.overscrollBehavior
+    root.style.overscrollBehavior = "contain"
 
     return () => {
-      document.body.style.overflow = previousOverflow
+      root.style.overscrollBehavior = previousOverscroll
+      if (window.scrollY !== savedScrollY && typeof window.scrollTo === "function") {
+        window.scrollTo({ top: savedScrollY, behavior: "instant" })
+      }
     }
   }, [isFullscreen])
 

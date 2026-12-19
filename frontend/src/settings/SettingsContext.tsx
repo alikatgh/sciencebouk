@@ -68,6 +68,33 @@ const FONT_IDS = new Set([
 ])
 
 const SANS_FONT_IDS = new Set(["Inter", "IBM Plex Sans", "DM Sans", "Manrope"])
+const PRELOADED_FONT_IDS = new Set(["IBM Plex Sans", "Manrope"])
+
+const OPTIONAL_FONT_HREFS: Record<string, string> = {
+  "STIX Two Text": "https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
+  Lora: "https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
+  Merriweather: "https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap",
+  "EB Garamond": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
+  "Crimson Text": "https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap",
+  "Source Serif 4": "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap",
+  "Libre Baskerville": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap",
+  "Playfair Display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
+  Spectral: "https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,400&display=swap",
+  Inter: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+  "DM Sans": "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap",
+}
+
+function ensureFontStylesheetLoaded(fontFamily: string): void {
+  if (typeof document === "undefined" || PRELOADED_FONT_IDS.has(fontFamily)) return
+  const href = OPTIONAL_FONT_HREFS[fontFamily]
+  if (!href) return
+  if (document.head.querySelector(`link[data-sciencebouk-font="${fontFamily}"]`)) return
+  const link = document.createElement("link")
+  link.rel = "stylesheet"
+  link.href = href
+  link.setAttribute("data-sciencebouk-font", fontFamily)
+  document.head.appendChild(link)
+}
 
 interface SettingsContextValue {
   settings: Settings
@@ -174,6 +201,7 @@ export function applySettingsToDocument(root: HTMLElement, settings: Settings, r
   root.style.setProperty("--animation-speed", speeds[settings.animationSpeed])
 
   const isSerif = !SANS_FONT_IDS.has(settings.fontFamily)
+  ensureFontStylesheetLoaded(settings.fontFamily)
   root.style.setProperty(
     "--font-body",
     `"${settings.fontFamily}", ${isSerif ? "serif" : "sans-serif"}`,

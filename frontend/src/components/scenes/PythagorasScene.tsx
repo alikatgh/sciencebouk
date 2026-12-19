@@ -103,7 +103,7 @@ export function PythagorasScene(): ReactElement {
       }}
       buildResultLine={(v) => {
         const a2 = v.a * v.a, b2 = v.b * v.b
-        return `${a2.toFixed(1)} + ${b2.toFixed(1)} = ${(a2 + b2).toFixed(1)} \\;\\checkmark`
+        return `${fmtArea(a2)} + ${fmtArea(b2)} = ${fmtArea(a2 + b2)} \\;\\checkmark`
       }}
       describeResult={(v) => {
         const c = Math.sqrt(v.a * v.a + v.b * v.b)
@@ -446,12 +446,15 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
         const cSq = cSquareCorners(p1, p2, aVal, bVal, s)
 
         // Square a
+        const a2 = aVal * aVal
+        const b2 = bVal * bVal
+        const c2 = a2 + b2
         g.select(".sq-a")
           .attr("x", p0.x - aVal * s).attr("y", p0.y - aVal * s)
           .attr("width", aVal * s).attr("height", aVal * s)
         g.select(".sq-a-text")
           .attr("x", p0.x - aVal * s / 2).attr("y", p0.y - aVal * s / 2)
-          .attr("font-size", fs).text(ultraCompact ? fmt(aVal * aVal) : compact ? "a²" : `a² = ${fmt(aVal * aVal)}`)
+          .attr("font-size", fs).text(ultraCompact ? fmtArea(a2) : compact ? "a²" : `a² = ${fmtArea(a2)}`)
 
         // Square b
         g.select(".sq-b")
@@ -459,7 +462,7 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
           .attr("width", bVal * s).attr("height", bVal * s)
         g.select(".sq-b-text")
           .attr("x", p0.x + bVal * s / 2).attr("y", p0.y + bVal * s / 2)
-          .attr("font-size", fs).text(ultraCompact ? fmt(bVal * bVal) : compact ? "b²" : `b² = ${fmt(bVal * bVal)}`)
+          .attr("font-size", fs).text(ultraCompact ? fmtArea(b2) : compact ? "b²" : `b² = ${fmtArea(b2)}`)
 
         // Square c
         g.select(".sq-c")
@@ -467,7 +470,7 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
         const cCenter = { x: avg(cSq, 'x'), y: avg(cSq, 'y') }
         g.select(".sq-c-text")
           .attr("x", cCenter.x).attr("y", cCenter.y)
-          .attr("font-size", fs).text(ultraCompact ? fmt(cVal * cVal) : compact ? "c²" : `c² = ${fmt(cVal * cVal)}`)
+          .attr("font-size", fs).text(ultraCompact ? fmtArea(c2) : compact ? "c²" : `c² = ${fmtArea(c2)}`)
 
         // Triangle
         g.select(".tri")
@@ -528,7 +531,7 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
       const dragA = drag<SVGGElement, unknown>()
         .on("start", () => { draggingRef.current = true })
         .on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => {
-          const newA = Math.max(1, Math.min(7, (layoutRef.oy - event.y) / layoutRef.s))
+          const newA = Math.max(1, Math.min(12, (layoutRef.oy - event.y) / layoutRef.s))
           const snapped = Math.round(newA * 2) / 2
           liveRef.current.a = snapped
           updateGeometry(snapped, liveRef.current.b)
@@ -542,7 +545,7 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
       const dragB = drag<SVGGElement, unknown>()
         .on("start", () => { draggingRef.current = true })
         .on("drag", (event: D3DragEvent<SVGGElement, unknown, unknown>) => {
-          const newB = Math.max(1, Math.min(7, (event.x - layoutRef.ox) / layoutRef.s))
+          const newB = Math.max(1, Math.min(12, (event.x - layoutRef.ox) / layoutRef.s))
           const snapped = Math.round(newB * 2) / 2
           liveRef.current.b = snapped
           updateGeometry(liveRef.current.a, snapped)
@@ -593,6 +596,11 @@ function D3Pythagoras({ a, b, highlightedTerm, onVarChange, highlightedVar, onHi
 
 function fmt(n: number): string {
   return n % 1 === 0 ? n.toFixed(0) : n.toFixed(1)
+}
+
+function fmtArea(n: number): string {
+  const rounded = Math.round(n * 100) / 100
+  return Number.isInteger(rounded) ? rounded.toFixed(0) : Number(rounded.toFixed(2)).toString()
 }
 
 function avg(pts: { x: number; y: number }[], axis: 'x' | 'y'): number {

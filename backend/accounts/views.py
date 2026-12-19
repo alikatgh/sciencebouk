@@ -14,6 +14,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .serializers import LoginSerializer, RegisterSerializer, UserSerializer, ProfileSerializer, UserSettingsSerializer
 from .invites import InviteCodeError, get_request_meta, redeem_invite_code
 from .models import InviteRedemption, Profile
+from .permissions import has_pro_access
 from .throttles import AuthRateThrottle
 
 User = get_user_model()
@@ -228,7 +229,7 @@ def upload_avatar(request):
 
     # Update profile, then remove the previous local avatar (external URLs kept).
     avatar_url = f"{settings.MEDIA_URL}{filename}"
-    profile = request.user.profile
+    profile, _ = Profile.objects.get_or_create(user=request.user)
     old_avatar_url = profile.avatar_url
     profile.avatar_url = avatar_url
     profile.save(update_fields=['avatar_url'])
@@ -242,7 +243,7 @@ def upload_avatar(request):
 @permission_classes([IsAuthenticated])
 def user_settings(request):
     """GET/PUT/PATCH the authenticated user's settings blob. Pro users only."""
-    if not hasattr(request.user, 'profile') or not request.user.profile.is_pro:
+    if not has_pro_access(request.user):
         return Response({"error": "Pro subscription required"}, status=status.HTTP_403_FORBIDDEN)
 
     from .models import UserSettings

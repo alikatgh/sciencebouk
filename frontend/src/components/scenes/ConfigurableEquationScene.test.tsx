@@ -90,7 +90,7 @@ describe("configurable chart axis selection", () => {
   })
 
   it("retains input meters for equations without a scalar response curve", () => {
-    state.equationId = 18
+    state.equationId = 9999
     render(<ConfigurableEquationScene />)
 
     expect(screen.queryByRole("group", { name: "Choose x-axis variable" })).not.toBeInTheDocument()

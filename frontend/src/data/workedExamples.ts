@@ -16,6 +16,74 @@ export interface WorkedExample {
 }
 
 export const workedExamples: Record<number, WorkedExample> = {
+  1: {
+    given: "A ramp rises 3 m vertically over a 4 m horizontal run.",
+    steps: ["c² = a² + b² = 3² + 4²", "= 9 + 16 = 25", "c = √25 = 5 m"],
+  },
+  2: {
+    given: "Multiply 20 and 5 using base-10 logarithms.",
+    steps: ["log₁₀(20 × 5) = log₁₀(20) + log₁₀(5)", "≈ 1.301 + 0.699", "= 2.000 (since 10² = 100)"],
+  },
+  3: {
+    given: "Find the instantaneous speed of f(t) = t² at t = 3.",
+    steps: ["f′(t) = lim(h→0) ((t+h)² − t²) / h", "= lim(h→0) (2t + h) = 2t", "At t = 3: f′(3) = 6"],
+  },
+  4: {
+    given: "Two 5 kg masses sit 2 m apart (with normalized G = 1).",
+    steps: ["F = G · m₁ · m₂ / r²", "= 1 × 5 × 5 / 2²", "= 25 / 4 = 6.25"],
+  },
+  5: {
+    given: "A wave oscillates at f = 2 Hz with wavelength λ = 1.5 m.",
+    steps: ["v = f · λ", "= 2 × 1.5", "= 3.0 m/s"],
+  },
+  6: {
+    given: "Multiply z = 1 + 2i by i (a 90° counterclockwise turn).",
+    steps: ["i(1 + 2i) = i + 2i²", "= i + 2(−1)", "= −2 + i (same radius √5)"],
+  },
+  7: {
+    given: "Verify Euler's invariant for a standard cube.",
+    steps: ["V = 8 vertices, E = 12 edges, F = 6 faces", "V − E + F = 8 − 12 + 6", "= 2"],
+  },
+  8: {
+    given: "Find the peak height of a standard normal curve (μ = 0, σ = 1).",
+    steps: ["Φ(μ) = 1 / (σ√(2π))", "= 1 / (1 × 2.5066)", "≈ 0.399"],
+  },
+  9: {
+    given: "Combine fundamental a₁ = 1 and 3rd harmonic a₃ = 0.33.",
+    steps: ["RMS = √((a₁² + a₃²) / 2)", "= √((1.00 + 0.109) / 2)", "≈ 0.745"],
+  },
+  10: {
+    given: "Compare flow speed U = 3 with viscosity ν = 0.5.",
+    steps: ["Re ∝ U / ν", "= 3 / 0.5 = 6", "Higher speed or lower viscosity pushes flow toward turbulence"],
+  },
+  11: {
+    given: "An electromagnetic wave has wavelength λ = 600 nm (orange light).",
+    steps: ["f = c / λ", "= 3.0×10⁸ / 6.0×10⁻⁷", "= 5.0×10¹⁴ Hz"],
+  },
+  12: {
+    given: "A system doubles its accessible microstates from Ω = 10 to Ω = 20.",
+    steps: ["ΔS / k_B = ln(20) − ln(10)", "= ln(20 / 10) = ln(2)", "≈ +0.693"],
+  },
+  13: {
+    given: "A spacecraft travels at 60% of the speed of light (v = 0.6c).",
+    steps: ["γ = 1 / √(1 − v²/c²)", "= 1 / √(1 − 0.36) = 1 / 0.8", "= 1.25 (clocks run 25% slower)"],
+  },
+  14: {
+    given: "Compare the n = 2 excited state to the n = 1 ground state in a box.",
+    steps: ["E_n ∝ n² / L²", "E₂ / E₁ = 2² / 1²", "= 4× the ground-state energy"],
+  },
+  15: {
+    given: "Compute the Shannon entropy of a fair coin (p = 0.5).",
+    steps: ["H = −(0.5 log₂ 0.5 + 0.5 log₂ 0.5)", "= −(−0.5 − 0.5)", "= 1.00 bit per flip"],
+  },
+  16: {
+    given: "Step the logistic map once with r = 3.2 and x₀ = 0.5.",
+    steps: ["x₁ = r · x₀ · (1 − x₀)", "= 3.2 × 0.5 × 0.5", "= 0.80"],
+  },
+  17: {
+    given: "Price an at-the-money call with S = K = $100, σ = 30%, T = 0.5 yr, r = 5%.",
+    steps: ["d₁ ≈ 0.224, d₂ ≈ 0.012", "C = 100·N(d₁) − 100·e⁻⁰·⁰²⁵·N(d₂)", "≈ $9.63"],
+  },
   21: {
     given: "Disease in 1% of people; test 99% sensitive, 5% false-positive. You test positive.",
     steps: ["P(A|B) = 0.99·0.01 / (0.99·0.01 + 0.05·0.99)", "= 0.0099 / 0.0594", "≈ 0.167"],

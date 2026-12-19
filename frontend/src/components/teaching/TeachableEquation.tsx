@@ -10,6 +10,8 @@ import { useEquation } from "../../api/hooks"
 import { useProgress } from "../../progress/useProgress"
 import { useEquationId } from "./EquationContext"
 import { useSettings } from "../../settings/SettingsContext"
+import { getNextEquationRecommendation, readCompletedEquationIdsFromStorage } from "../../data/learningPaths"
+import { recordStudyActivity } from "../../lib/streak"
 import { cn } from "../../lib/utils"
 import { Button } from "../ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card"
@@ -23,6 +25,7 @@ import { VisualizationViewport } from "./VisualizationViewport"
 import { SceneInteractionSurface } from "./SceneInteractionSurface"
 import { shouldUseStackedTeachingLayout } from "./layoutMode"
 import { useEquationConfig } from "../../data/equationConfig"
+import { coreResults } from "../../data/coreResults"
 import { getConceptCheck } from "../../data/conceptChecks"
 import { applyLessonAction, applyLessonVariableInteraction, createLessonAttempt, type LessonAttempt } from "./lessonInteraction"
 import { ExperimentBench } from "./ExperimentBench"
@@ -32,9 +35,9 @@ import { captureExperiment, experimentChangeAllowed, experimentRestorePlan, expe
 const LiveFormula = lazy(() => import("./LiveFormula").then((module) => ({ default: module.LiveFormula })))
 const LessonRunner = lazy(() => import("./LessonRunner").then((module) => ({ default: module.LessonRunner })))
 const TEACHING_PANEL_STORAGE_KEY = "sciencebouk-teaching-panel-width"
-const TEACHING_PANEL_DEFAULT_WIDTH = 316
+const TEACHING_PANEL_DEFAULT_WIDTH = 372
 const TEACHING_PANEL_MIN_WIDTH = 296
-const TEACHING_PANEL_MAX_WIDTH = 520
+const TEACHING_PANEL_MAX_WIDTH = 540
 const MOBILE_PANEL_DRAG_THRESHOLD = 36
 const MOBILE_PANEL_PEEK_HEIGHT = "min(45%, 22rem)"
 const MOBILE_PANEL_EXPANDED_HEIGHT = "min(64%, 40rem)"
@@ -292,6 +295,12 @@ export function TeachableEquation({
   const { progress, updateProgress, markVariableExplored } = useProgress(resolvedId)
   const progressEnabled = resolvedId > 0
   const displayFormula = latexFormula || contextFormula
+  const nextRecommendation = useMemo(() => {
+    if (resolvedId <= 0) return null
+    const completedIds = readCompletedEquationIdsFromStorage()
+    completedIds.add(resolvedId)
+    return getNextEquationRecommendation(resolvedId, completedIds)
+  }, [resolvedId, progress.completed])
 
   const [vars, setVars] = useState<Record<string, number>>(() => {
     const r: Record<string, number> = {}
@@ -447,6 +456,7 @@ export function TeachableEquation({
         lessonStep: nextStepId,
         ...(isLastStep ? { completed: true } : {}),
       })
+      recordStudyActivity(isLastStep ? "lesson" : "step")
     }
 
     // Log event for Pro users
@@ -538,8 +548,9 @@ export function TeachableEquation({
     () => appSettings.showResultNote ? describeResult?.(vars) : undefined,
     [appSettings.showResultNote, describeResult, vars],
   )
-  const experimentContextRef = useRef({ variables: initialVariables, experimentMeasurement, buildResultLine, snapshot: experimentSnapshot })
-  experimentContextRef.current = { variables: initialVariables, experimentMeasurement, buildResultLine, snapshot: experimentSnapshot }
+  const resolvedMeasurement = experimentMeasurement ?? (resolvedId > 0 ? coreResults[resolvedId] : undefined)
+  const experimentContextRef = useRef({ variables: initialVariables, experimentMeasurement: resolvedMeasurement, buildResultLine, snapshot: experimentSnapshot })
+  experimentContextRef.current = { variables: initialVariables, experimentMeasurement: resolvedMeasurement, buildResultLine, snapshot: experimentSnapshot }
 
   // Read current permissions and values at the click, including an advance that
   // happened before React painted the next step.
@@ -573,7 +584,7 @@ export function TeachableEquation({
     if (id !== resolvedId || equationIdentityRef.current !== id
       || attempt.stepIndex !== lessonStep || attempt.revision !== lessonAttempt.revision
       || interactionContextRef.current.lessonMode !== lessonMode
-      || context.experimentMeasurement !== experimentMeasurement || !context.experimentMeasurement
+      || context.experimentMeasurement !== resolvedMeasurement || !context.experimentMeasurement
       || !experimentChangeAllowed(change, getExperimentControls(), varsRef.current)) return false
     try {
       const before = context.experimentMeasurement.compute(varsRef.current)
@@ -585,7 +596,7 @@ export function TeachableEquation({
     }
     setVar(change.variableName, change.value, { source: "learner" })
     return true
-  }, [resolvedId, lessonStep, lessonAttempt.revision, lessonMode, experimentMeasurement, getExperimentControls, setVar])
+  }, [resolvedId, lessonStep, lessonAttempt.revision, lessonMode, resolvedMeasurement, getExperimentControls, setVar])
 
   const activeSnapshot = experimentSnapshot?.equationId === resolvedId ? experimentSnapshot : null
   const restorePlan = experimentRestorePlan(activeSnapshot, resolvedId, formulaVariables, vars)
@@ -593,13 +604,13 @@ export function TeachableEquation({
   const experimentsBlock = (
     <ExperimentBench
       variables={formulaVariables} snapshot={activeSnapshot}
-      currentResult={experimentResultLine(vars, experimentMeasurement, buildResultLine)}
-      currentResultNote={experimentMeasurement?.note}
+      currentResult={experimentResultLine(vars, resolvedMeasurement, buildResultLine)}
+      currentResultNote={resolvedMeasurement?.note}
       onCapture={captureBaseline} onRestore={restoreBaseline} onClear={() => setExperimentSnapshot(null)}
       restoreDisabledReason={restorePlan.disabledReason} resetKey={`${resolvedId}:${lessonMode ? lessonStep : "explore"}:${experimentSession}`}
     >
-      {experimentMeasurement && (
-        <PredictionChallenge key={experimentKey} measurement={experimentMeasurement} variables={formulaVariables} values={vars} onRun={runPrediction} />
+      {resolvedMeasurement && (
+        <PredictionChallenge key={experimentKey} measurement={resolvedMeasurement} variables={formulaVariables} values={vars} onRun={runPrediction} />
       )}
     </ExperimentBench>
   )
@@ -623,6 +634,34 @@ export function TeachableEquation({
     setMobilePanelState("peek")
   }, [isMobile, isNarrow, teachingPanelOpen, resolvedId])
 
+  const formulaStrip = formulaCardVisible ? (
+    <div className="studio-formula">
+      <ErrorBoundary fallback={<FormulaFallback />}>
+        <Suspense fallback={<FormulaFallback />}>
+          {buildLiveFormula ? (
+            <LiveFormula
+              letterFormula={letterFormula}
+              liveFormula={liveFormula}
+              resultLine={resultLine}
+              resultNote={resultNote}
+              variables={formulaVariables}
+              onVariableChange={setVar}
+              compact={isMobile}
+            />
+          ) : displayFormula && appSettings.showFormulaLetters ? (
+            <LiveFormula
+              letterFormula={displayFormula}
+              liveFormula={displayFormula}
+              variables={formulaVariables}
+              onVariableChange={setVar}
+              compact={isMobile}
+            />
+          ) : null}
+        </Suspense>
+      </ErrorBoundary>
+    </div>
+  ) : null
+
   const learnBlock = hasLearnSurface ? (
     <div className={cn("border-b border-slate-200 dark:border-slate-800", isPhone ? "pb-3" : "pb-5")}>
       {appSettings.showHookText && (
@@ -631,31 +670,9 @@ export function TeachableEquation({
           <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{hookActionCopy}</p>
         </>
       )}
-      {formulaCardVisible && (
-        <div className={cn("studio-formula", appSettings.showHookText && "mt-4")}>
-          <ErrorBoundary fallback={<FormulaFallback />}>
-            <Suspense fallback={<FormulaFallback />}>
-              {buildLiveFormula ? (
-                <LiveFormula
-                  letterFormula={letterFormula}
-                  liveFormula={liveFormula}
-                  resultLine={resultLine}
-                  resultNote={resultNote}
-                  variables={formulaVariables}
-                  onVariableChange={setVar}
-                  compact={isMobile}
-                />
-              ) : displayFormula && appSettings.showFormulaLetters ? (
-                <LiveFormula
-                  letterFormula={displayFormula}
-                  liveFormula={displayFormula}
-                  variables={formulaVariables}
-                  onVariableChange={setVar}
-                  compact={isMobile}
-                />
-              ) : null}
-            </Suspense>
-          </ErrorBoundary>
+      {formulaStrip && (
+        <div className={cn(appSettings.showHookText && "mt-4")}>
+          {formulaStrip}
         </div>
       )}
     </div>
@@ -716,6 +733,7 @@ export function TeachableEquation({
           glossary={localizedGlossary} onTermHighlight={setHighlightedTerm}
           compact={isMobile} phoneLayout={isPhone}
           onExploreFreely={isPhone ? disableLessonMode : undefined}
+          nextRecommendation={nextRecommendation}
         />
       </Suspense>
     </ErrorBoundary>
@@ -785,7 +803,7 @@ export function TeachableEquation({
         <div className={isPhone ? "space-y-4 px-1 pb-4 pt-4" : "space-y-5 p-4"}>
           {mobileTeachingTab === "controls" && <>{learnBlock}{variablesBlock}{experimentsBlock}{presetsBlock}</>}
           {mobileTeachingTab === "learn" && <>{learnBlock}{learnMoreBlock}</>}
-          {mobileTeachingTab === "lesson" && <>{lessonBlock}{restartLessonBlock}{lessonMode && variablesBlock}{experimentsBlock}</>}
+          {mobileTeachingTab === "lesson" && <>{formulaStrip}{lessonBlock}{restartLessonBlock}{lessonMode && variablesBlock}{experimentsBlock}</>}
         </div>
       </div>
     </section>

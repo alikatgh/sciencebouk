@@ -1,8 +1,8 @@
 import React, { Suspense, lazy } from "react"
 import ReactDOM from "react-dom/client"
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom"
+import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { AuthProvider, useAuth } from "./auth/AuthContext"
+import { AuthProvider } from "./auth/AuthContext"
 import { SettingsProvider } from "./settings/SettingsContext"
 import { ErrorBoundary } from "./components/ErrorBoundary"
 import { ToastHost } from "./components/ToastHost"
@@ -43,15 +43,6 @@ function NotFoundPage(): React.ReactElement {
       </button>
     </main>
   )
-}
-
-function RequirePro({ children }: { children: React.ReactElement }): React.ReactElement {
-  const { isAuthenticated, isPro, loading } = useAuth()
-  const location = useLocation()
-  if (loading) return <main className="flex min-h-[100dvh] items-center justify-center bg-slate-50 text-sm text-slate-400 dark:bg-slate-950 dark:text-slate-500">Loading...</main>
-  if (!isAuthenticated) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />
-  if (!isPro) return <Navigate to="/pro" replace />
-  return children
 }
 
 const queryClient = new QueryClient({
@@ -120,7 +111,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
                   <Route path="/pro" element={<ProPricingPage />} />
                   <Route path="/pro/success" element={<ProSuccessPage />} />
                   <Route path="/pro/cancel" element={<ProCancelPage />} />
-                  <Route path="/dashboard" element={<RequirePro><Dashboard /></RequirePro>} />
+                  <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/about" element={<AboutPage />} />

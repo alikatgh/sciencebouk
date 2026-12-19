@@ -13,10 +13,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
+from accounts.permissions import has_pro_access
+
 from .localization import get_requested_locale, resolve_request_locale_candidates
 from .models import Course, Equation, LearningEvent, UserProgress
 
-PRO_TIER = "pro"
 EQUATION_ATLAS_SLUG = "equations-that-changed-the-world"
 PROGRESS_MERGE_FIELDS = [
     "completed",
@@ -299,7 +300,7 @@ def equation_atlas_legacy(request):
 @permission_classes([IsAuthenticated])
 def my_progress(request):
     """Get or clear all progress for the authenticated user."""
-    if not hasattr(request.user, "profile") or request.user.profile.tier != PRO_TIER:
+    if not has_pro_access(request.user):
         return Response({"error": "Pro required"}, status=status.HTTP_403_FORBIDDEN)
 
     progress = UserProgress.objects.filter(user=request.user).order_by("equation__sort_order")
@@ -318,7 +319,7 @@ def my_progress(request):
 @permission_classes([IsAuthenticated])
 def update_my_progress(request, equation_id):
     """Update progress for a specific equation. Pro users only for sync."""
-    if not hasattr(request.user, "profile") or request.user.profile.tier != PRO_TIER:
+    if not has_pro_access(request.user):
         return Response({"error": "Pro required"}, status=status.HTTP_403_FORBIDDEN)
 
     try:
@@ -345,7 +346,7 @@ def update_my_progress(request, equation_id):
 @permission_classes([IsAuthenticated])
 def bulk_sync_progress(request):
     """Bulk sync progress from localStorage when user signs up for Pro."""
-    if not hasattr(request.user, "profile") or request.user.profile.tier != PRO_TIER:
+    if not has_pro_access(request.user):
         return Response({"error": "Pro required"}, status=status.HTTP_403_FORBIDDEN)
 
     raw_items = request.data.get("items", [])
@@ -407,18 +408,21 @@ def bulk_sync_progress(request):
 def learning_dashboard(request):
     """Return aggregated learning analytics for the authenticated Pro user."""
     user = request.user
-    if not hasattr(user, "profile") or user.profile.tier != PRO_TIER:
+    if not has_pro_access(user):
         return Response({"error": "Pro required"}, status=status.HTTP_403_FORBIDDEN)
 
     progress = UserProgress.objects.filter(user=user)
     total_time = progress.aggregate(total=Sum("time_spent_seconds"))["total"] or 0
 
-    # Streak: count consecutive days with activity (distinct days, no event cap)
+    # Streak: count consecutive active days. If the learner hasn't studied yet
+    # today but was active yesterday, keep their streak alive until midnight.
     dates = set(
         LearningEvent.objects.filter(user=user).dates("created_at", "day")
     )
+    today = timezone.now().date()
+    streak_active_today = today in dates
+    day = today if streak_active_today else today - timedelta(days=1)
     streak = 0
-    day = timezone.now().date()
     while day in dates:
         streak += 1
         day -= timedelta(days=1)
@@ -452,6 +456,7 @@ def learning_dashboard(request):
         "totalEquations": total_equations,
         "totalTimeMinutes": round(total_time / 60),
         "currentStreak": streak,
+        "streakActiveToday": streak_active_today,
         "categories": categories,
         "nextRecommended": {
             "id": next_eq.sort_order,
@@ -464,7 +469,7 @@ def learning_dashboard(request):
 @permission_classes([IsAuthenticated])
 def log_event(request):
     """Log a learning event for analytics. Pro users only."""
-    if not hasattr(request.user, "profile") or request.user.profile.tier != PRO_TIER:
+    if not has_pro_access(request.user):
         return Response({"error": "Pro subscription required"}, status=status.HTTP_403_FORBIDDEN)
 
     serializer = LogEventSerializer(data=request.data)

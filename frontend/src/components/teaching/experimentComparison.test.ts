@@ -76,9 +76,9 @@ describe("prediction execution boundary", () => {
 
 describe("live scalar curriculum coverage", () => {
   const scalarEquations = subjectPayloads.filter((equation) => subjectResults[equation.id])
-  it("provides existing models for exactly 56 subjects, keeping the other eight input-only", () => {
-    expect(scalarEquations).toHaveLength(56)
-    expect(subjectPayloads.filter((equation) => !subjectResults[equation.id]).map((equation) => equation.id)).toEqual([18, 48, 50, 52, 56, 63, 75, 77])
+  it("provides live scalar models for all 64 subject equations", () => {
+    expect(scalarEquations).toHaveLength(64)
+    expect(subjectPayloads.filter((equation) => !subjectResults[equation.id]).map((equation) => equation.id)).toEqual([])
   })
   it.each(scalarEquations)("equation $id can run its generated trial through the real execution guard", (equation) => {
     const controls: Variable[] = equation.variables_data.map((variable) => ({

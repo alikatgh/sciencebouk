@@ -2,6 +2,7 @@ import type { ReactElement } from "react"
 import { useEffect, useRef, useState } from "react"
 import { getConceptCheck, type ConceptCheck as ConceptCheckContent } from "../../data/conceptChecks"
 import { track } from "../../lib/analytics"
+import { recordStudyActivity } from "../../lib/streak"
 
 interface ConceptCheckProps {
   equationId: number
@@ -66,6 +67,7 @@ function ConceptCheckQuestion({ equationId, check, onAnswer, variant }: {
               onClick={() => {
                 setSelected(i)
                 onAnswer?.(i)
+                if (i === check.correctIndex) recordStudyActivity("check")
                 track("concept_check_answered", { equationId, correct: i === check.correctIndex })
               }}
               aria-pressed={isChosen}

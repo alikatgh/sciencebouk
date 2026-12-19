@@ -163,6 +163,21 @@ describe("equation discovery", () => {
       expect(screen.getByTestId("route")).toHaveTextContent(`/equation/${id}`)
     }
   })
+
+  it("renders guided learning paths and navigates to the next step in a path", async () => {
+    const progress = (lastViewed: string, completed = false): EquationProgress => ({
+      completed, lastViewed, lessonStep: "", lessonStepUpdatedAt: lastViewed, timeSpentSeconds: 60, variablesExplored: [], notes: "", bookmarked: false,
+    })
+    state.progress = new Map([[1, progress("2026-11-05T12:00:00Z", true)]])
+    state.completed = 1
+    await renderHome()
+
+    expect(screen.getByRole("heading", { name: "Guided learning paths" })).toBeInTheDocument()
+    const pathCta = screen.getByRole("button", { name: "Continue Foundations of Math & Motion" })
+    expect(pathCta).toHaveTextContent("Continue: Logarithms")
+    fireEvent.click(pathCta)
+    expect(screen.getByTestId("route")).toHaveTextContent("/equation/2")
+  })
 })
 
 

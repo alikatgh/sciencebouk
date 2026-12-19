@@ -1,27 +1,30 @@
 import type { ReactElement } from "react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ArrowRight, Clock, Flame, Loader2, Settings, Trophy, Sparkles, Target, BookOpen } from "lucide-react"
+import { ArrowRight, Clock, Flame, Loader2, Settings, Trophy, Sparkles, Target, BookOpen, Route, Zap } from "lucide-react"
 import { useAuth } from "../auth/AuthContext"
 import { useAllProgress } from "../progress/useProgress"
 import { resolveEquationManifest, useEquationManifest } from "../data/equationManifest"
+import { getLearningPathsWithProgress } from "../data/learningPaths"
+import { useStudyStreak } from "../lib/streak"
 import { api } from "../api/client"
 import type { DashboardData } from "../api/client"
-import { BILLING_ENABLED, useBillingDisabledCopy } from "../config/billing"
+import { BILLING_ENABLED } from "../config/billing"
 import { interpolateContent, useDashboardPageContent } from "../data/pageContent"
 import { prefetchEquationExperience } from "../lib/prefetchEquationExperience"
 import { safeRedirect } from "../lib/safeRedirect"
 import { Button } from "./ui/button"
+import { Progress } from "./ui/progress"
 import { PageFrame } from "./PageFrame"
 
 export default function Dashboard(): ReactElement {
-  const billingDisabledCopy = useBillingDisabledCopy()
   const dashboardPageContent = useDashboardPageContent()
   const { isPro, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const manifestQuery = useEquationManifest()
   const equationManifest = resolveEquationManifest(manifestQuery.data)
   const { completedCount, totalTimeMinutes, total, progressByEquation } = useAllProgress()
+  const studyStreak = useStudyStreak()
   const [serverData, setServerData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [analyticsError, setAnalyticsError] = useState(false)
@@ -92,7 +95,15 @@ export default function Dashboard(): ReactElement {
       continueEq: inProgressItems[0] ?? notStartedItems[0] ?? null,
     }
   }, [equationManifest, progressByEquation])
-  const streak = serverData?.currentStreak ?? 0
+  const completedIds = useMemo(
+    () => new Set(completed.map((eq) => eq.id)),
+    [completed],
+  )
+  const pathProgress = useMemo(
+    () => getLearningPathsWithProgress(completedIds),
+    [completedIds],
+  )
+  const streak = Math.max(studyStreak.currentStreak, serverData?.currentStreak ?? 0)
   const mobileStatCards = [
     {
       key: "completed",
@@ -112,6 +123,7 @@ export default function Dashboard(): ReactElement {
     {
       key: "streak",
       value: `${streak}`,
+      suffix: streak === 1 ? " day" : " days",
       label: dashboardPageContent.stats.streak,
       icon: <Flame className="h-5 w-5 text-amber-500" />,
       iconBg: "bg-amber-50 dark:bg-amber-950/40",
@@ -125,44 +137,8 @@ export default function Dashboard(): ReactElement {
     },
   ]
 
-  // Single <main> landmark — inner content switches based on state
-  // analyticsError is shown as a brief notice when the analytics fetch fails
-  if (!isPro) {
-    return (
-      <PageFrame title={dashboardPageContent.title}>
-        <div className="flex flex-col items-center justify-center py-8">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ocean/10 text-ocean">
-              <Trophy className="h-7 w-7" />
-            </div>
-            <h2 className="mt-4 font-display text-2xl font-bold text-slate-900 dark:text-white">{dashboardPageContent.upgrade.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
-              {BILLING_ENABLED
-                ? dashboardPageContent.upgrade.enabledBody
-                : interpolateContent(dashboardPageContent.upgrade.disabledBodyTemplate, { badge: billingDisabledCopy.badge })}
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Button variant="outline" onClick={() => navigate("/")} className="min-h-[48px] rounded-2xl sm:min-h-0 sm:rounded-md">{dashboardPageContent.upgrade.backButton}</Button>
-              <Button
-                onClick={() => navigate("/pro")}
-                disabled={!BILLING_ENABLED}
-                className={
-                  BILLING_ENABLED
-                    ? "min-h-[48px] rounded-2xl bg-ocean text-white hover:bg-ocean/90 sm:min-h-0 sm:rounded-md"
-                    : "min-h-[48px] rounded-2xl border border-slate-200 bg-white text-slate-400 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500 sm:min-h-0 sm:rounded-md"
-                }
-              >
-                {BILLING_ENABLED ? dashboardPageContent.upgrade.upgradeButton : dashboardPageContent.upgrade.pausedButton}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </PageFrame>
-    )
-  }
-
   return (
-    <PageFrame title={dashboardPageContent.title} description="See what you have explored, celebrate your progress, and find your next experiment.">
+    <PageFrame title={dashboardPageContent.title} description="Track your daily streak, follow guided learning paths, and pick up your next experiment.">
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center">
@@ -237,6 +213,84 @@ export default function Dashboard(): ReactElement {
                       </p>
                       <p className="text-xs text-slate-500">{card.label}</p>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 7-day consistency & XP bar */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+                  <Zap className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                    {studyStreak.totalXp} XP · {studyStreak.activeToday ? "Active today" : streak > 0 ? "Keep your streak alive today" : "Complete a step to start a streak"}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Longest streak: {studyStreak.longestStreak} {studyStreak.longestStreak === 1 ? "day" : "days"}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2" aria-label="Last 7 days activity">
+                {studyStreak.last7Days.map((day) => (
+                  <div key={day.date} className="flex flex-col items-center gap-1">
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
+                        day.active
+                          ? "bg-[#167c66] text-white dark:bg-emerald-500 dark:text-slate-950"
+                          : day.isToday
+                            ? "border-2 border-dashed border-ocean text-ocean dark:border-blue-300 dark:text-blue-300"
+                            : "bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
+                      }`}
+                      title={`${day.date}: ${day.active ? "Active" : "No activity"}`}
+                    >
+                      {day.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Curated Learning Paths mastery */}
+            <div className="mt-9">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 font-display text-lg font-bold text-slate-800 dark:text-slate-200">
+                  <Route className="h-4 w-4 text-ocean" aria-hidden="true" /> Learning paths
+                </h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">Guided tracks built on prerequisites</span>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {pathProgress.map((path) => (
+                  <div
+                    key={path.slug}
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-medium">{path.level}</span>
+                      <span className="tabular-nums">{path.completedCount}/{path.totalCount} mastered</span>
+                    </div>
+                    <h4 className="mt-2 font-display text-base font-bold text-slate-900 dark:text-white">{path.title}</h4>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{path.subtitle}</p>
+                    <div className="mt-4">
+                      <Progress value={path.percent} className="h-1.5" aria-label={`${path.title}: ${path.percent}% complete`} />
+                    </div>
+                    {path.nextEquation && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/equation/${path.nextEquation!.id}`)}
+                        onMouseEnter={() => void prefetchEquationExperience(path.nextEquation!.id)}
+                        onFocus={() => void prefetchEquationExperience(path.nextEquation!.id)}
+                        className="mt-4 flex min-h-10 items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-left text-xs font-semibold text-ocean transition hover:border-ocean hover:bg-ocean/5 dark:border-slate-700 dark:text-blue-300 dark:hover:border-blue-400"
+                      >
+                        <span className="truncate">
+                          {path.completedCount === 0 ? "Start: " : path.completedCount >= path.totalCount ? "Review: " : "Next: "}
+                          {path.nextEquation.title}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>

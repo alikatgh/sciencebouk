@@ -863,6 +863,12 @@ class AvatarUploadTests(TestCase):
         response = self._upload('me.png')
         self.assertEqual(response.status_code, 200)  # no crash on the external URL
 
+    def test_upload_creates_missing_profile_row(self):
+        Profile.objects.filter(user=self.user).delete()
+        response = self._upload('recover.png')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Profile.objects.filter(user=self.user).exists())
+
 
 class ProfileJWTAuthenticationTests(TestCase):
     """The custom auth class must select_related the profile (no N+1) while

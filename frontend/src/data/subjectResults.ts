@@ -29,6 +29,7 @@ const RAD = Math.PI / 180
 
 export const subjectResults: Record<number, SubjectResult> = {
   // ---- Computer Science ----
+  18: { symbol: "n²", unit: "ops", note: "quadratic O(n²) vs n linear", compute: (v) => (v.n < 0 ? NaN : v.n * v.n) },
   19: { symbol: "steps", compute: (v) => (v.n < 1 ? NaN : Math.ceil(Math.log2(v.n))) },
   20: { symbol: "log_b a", note: "critical exponent", compute: (v) => (v.a <= 0 || v.b <= 0 || v.b === 1 ? NaN : Math.log(v.a) / Math.log(v.b)) },
   21: {
@@ -75,6 +76,7 @@ export const subjectResults: Record<number, SubjectResult> = {
   45: { symbol: "2pq", note: "heterozygote fraction", compute: (v) => 2 * v.p * (1 - v.p) },
   46: { symbol: "dN/dt", compute: (v) => v.r * v.N * (1 - v.N / v.K) },
   47: { symbol: "v", compute: (v) => (v.Vmax * v.S) / (v.Km + v.S) },
+  48: { symbol: "T_m", unit: "°C", note: "approx. melting temp (long DNA)", compute: (v) => 64.9 + 0.41 * v.gc },
   49: {
     symbol: "V_m",
     unit: "mV",
@@ -84,11 +86,14 @@ export const subjectResults: Record<number, SubjectResult> = {
       return num <= 0 ? NaN : ((8.314 * 310) / 96485) * Math.log(num / (140 + 0.04 * 10)) * 1000
     },
   },
+  50: { symbol: "dx/dt", note: "with y = 10 predators", compute: (v) => v.alpha * v.x - v.beta * v.x * 10 },
   // ---- Economics ----
   51: { symbol: "A", unit: "$", note: "annual compounding", compute: (v) => v.P * Math.pow(1 + v.r, v.t) },
+  52: { symbol: "Q_d−Q_s", note: "excess demand (0 at P = $50)", compute: (v) => 100 - 2 * v.P },
   53: { symbol: "Y", compute: (v) => v.C + v.I + v.G },
   54: { symbol: "i", compute: (v) => (1 + v.r) * (1 + v.pi) - 1 },
   55: { symbol: "E(Rᵢ)", compute: (v) => v.Rf + v.beta * (v.Rm - v.Rf) },
+  56: { symbol: "T − R", note: "gain from defecting (R = 3)", compute: (v) => v.T - 3 },
   57: { symbol: "Y", note: "A = 1", compute: (v) => Math.pow(v.K, v.alpha) * Math.pow(v.L, 1 - v.alpha) },
   // ---- Statistics ----
   58: { symbol: "σ²", note: "variance", compute: (v) => v.spread * v.spread },
@@ -107,6 +112,7 @@ export const subjectResults: Record<number, SubjectResult> = {
       return Math.exp(k * Math.log(v.lam) - v.lam - lnFactorial)
     },
   },
+  63: { symbol: "E[stay]", unit: "steps", note: "mean steps before switching", compute: (v) => (v.p >= 1 || v.p < 0 ? NaN : 1 / (1 - v.p)) },
   // ---- Engineering ----
   64: { symbol: "F", unit: "N", note: "x in cm", compute: (v) => (-v.k * v.x) / 100 },
   65: { symbol: "σ", unit: "GPa", compute: (v) => v.E * v.eps },
@@ -120,8 +126,10 @@ export const subjectResults: Record<number, SubjectResult> = {
   72: { symbol: "rₛ", unit: "km", compute: (v) => (2953 * v.M) / 1000 },
   73: { symbol: "L/L☉", compute: (v) => v.R * v.R * Math.pow(v.T / 5772, 4) },
   74: { symbol: "N", note: "R∗·f_p·n_e·f_c = 1", compute: (v) => v.fl * v.fi * v.L },
+  75: { symbol: "H²", note: "normalized units (8πG/3 = 1, a = 1)", compute: (v) => v.rho - v.k },
   // ---- Linear Algebra ----
   76: { symbol: "mults", note: "n×n naive", compute: (v) => Math.pow(v.n, 3) },
+  77: { symbol: "|λ|", note: "vector scale factor (negative flips)", compute: (v) => Math.abs(v.lam) },
   78: { symbol: "det", compute: (v) => v.a * v.d - v.b * v.c },
   79: { symbol: "κ", note: "condition number", compute: (v) => (v.s2 <= 0 ? NaN : v.s1 / v.s2) },
   80: { symbol: "a·b", compute: (v) => v.magA * v.magB * Math.cos(v.theta * RAD) },

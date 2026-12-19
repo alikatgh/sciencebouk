@@ -1,11 +1,13 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from "react"
 import { useState } from "react"
+import { Link, useInRouterContext } from "react-router-dom"
 import { getEquationFact } from "../../data/equationFacts"
 import { getConceptCheck } from "../../data/conceptChecks"
 import { getPrerequisites } from "../../data/prerequisites"
 import { getWhatItMeans } from "../../data/whatItMeans"
 import { getWorkedExample } from "../../data/workedExamples"
 import { track } from "../../lib/analytics"
+import { prefetchEquationExperience } from "../../lib/prefetchEquationExperience"
 import { ConceptCheck } from "./ConceptCheck"
 
 /**
@@ -19,6 +21,7 @@ import { ConceptCheck } from "./ConceptCheck"
 type TabKey = "means" | "fact" | "example" | "check" | "builds"
 
 export function LearnMorePanel({ equationId }: { equationId: number }): ReactElement | null {
+  const inRouter = useInRouterContext()
   const meaning = getWhatItMeans(equationId)
   const fact = getEquationFact(equationId)
   const example = getWorkedExample(equationId)
@@ -131,13 +134,25 @@ export function LearnMorePanel({ equationId }: { equationId: number }): ReactEle
         {current === "builds" && prereqs && (
           <div className="flex flex-wrap items-center gap-1.5">
             {prereqs.map((pre) => (
-              <a
-                key={pre.id}
-                href={`/equation/${pre.id}`}
-                className="rounded-full border border-slate-200 px-2.5 py-1 text-sm font-medium text-ocean transition hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
-              >
-                {pre.title} →
-              </a>
+              inRouter ? (
+                <Link
+                  key={pre.id}
+                  to={`/equation/${pre.id}`}
+                  onMouseEnter={() => void prefetchEquationExperience(pre.id)}
+                  onFocus={() => void prefetchEquationExperience(pre.id)}
+                  className="rounded-full border border-slate-200 px-2.5 py-1 text-sm font-medium text-ocean transition hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
+                >
+                  {pre.title} →
+                </Link>
+              ) : (
+                <a
+                  key={pre.id}
+                  href={`/equation/${pre.id}`}
+                  className="rounded-full border border-slate-200 px-2.5 py-1 text-sm font-medium text-ocean transition hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-700"
+                >
+                  {pre.title} →
+                </a>
+              )
             ))}
           </div>
         )}

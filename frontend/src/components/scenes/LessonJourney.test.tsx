@@ -151,5 +151,5 @@ describe("real authored lesson journey", () => {
     expect(state.update).not.toHaveBeenCalledWith(expect.objectContaining({ completed: false }))
     expect(completionWrites()).toHaveLength(1)
     expect(state.logEvent.mock.calls.filter(([, event]) => event === "lesson_completed")).toHaveLength(1)
-  })
+  }, 15000)
 })

@@ -1,19 +1,22 @@
 import type { ReactElement } from "react"
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { ArrowRight, CheckCircle2, Search, X, BookOpen, ArrowLeft, Clock3 } from "lucide-react"
+import { ArrowRight, CheckCircle2, Search, X, BookOpen, ArrowLeft, Clock3, Flame, Route } from "lucide-react"
 import { Button } from "./ui/button"
 import { Progress } from "./ui/progress"
 import { ErrorBoundary } from "./ErrorBoundary"
 import { TopNav } from "./TopNav"
 import { Footer } from "./Footer"
+import { DailyChallengeCard } from "./DailyChallengeCard"
 import { AutoFitDeferredInlineMath } from "./math/AutoFitDeferredInlineMath"
 import { activeSubjects, getSubject, inactiveSubjects } from "../data/subjects"
 import type { SubjectFormula } from "../data/subjects"
 import { interpolateContent, useHomePageContent } from "../data/pageContent"
 import { coreEquationManifest } from "../data/equationManifest"
+import { getLearningPathsWithProgress } from "../data/learningPaths"
 import { getWhatItMeans } from "../data/whatItMeans"
 import { prefetchEquationExperience } from "../lib/prefetchEquationExperience"
+import { useStudyStreak } from "../lib/streak"
 import { useAllProgress } from "../progress/useProgress"
 
 const HeroDemo = lazy(() =>
@@ -73,6 +76,7 @@ export function HomePage(): ReactElement {
   const [query, setQuery] = useState("")
   const [visibleCount, setVisibleCount] = useState(12)
   const { completedCount, total, progressByEquation } = useAllProgress()
+  const studyStreak = useStudyStreak()
 
   const equations = useMemo(() => {
     const unique = new Map<number, SubjectFormula>()
@@ -87,6 +91,10 @@ export function HomePage(): ReactElement {
   const completedEquationIds = useMemo(
     () => new Set(Array.from(progressByEquation).filter(([, progress]) => progress.completed).map(([id]) => id)),
     [progressByEquation],
+  )
+  const curatedPaths = useMemo(
+    () => getLearningPathsWithProgress(completedEquationIds),
+    [completedEquationIds],
   )
   const activeSubject = selectedSubject ? getSubject(selectedSubject) : null
   const recentEquations = useMemo(() => equations
@@ -182,9 +190,17 @@ export function HomePage(): ReactElement {
                     <h2 id="continue-heading" className="font-display text-lg font-bold tracking-tight text-ink dark:text-slate-100">{homePageContent.sections.continueLearning}</h2>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{completedCount >= total && total > 0 ? "Every lesson completed. Revisit an equation and try a new experiment." : recentEquations.length > 0 ? "Your last experiment is ready when you are." : "Ready for your next experiment?"}</p>
                   </div>
-                  <div className="w-full max-w-[200px]">
-                    <p className="mb-2 text-xs text-slate-600 dark:text-slate-400">{completedCount} of {total} completed</p>
-                    <Progress value={total ? completedCount / total * 100 : 0} className="h-1.5 bg-emerald-900/10" aria-label={`${completedCount} of ${total} equations completed`} />
+                  <div className="flex items-center gap-4">
+                    {studyStreak.currentStreak > 0 && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-slate-900 dark:text-amber-300">
+                        <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                        {studyStreak.currentStreak}d streak · {studyStreak.totalXp} XP
+                      </span>
+                    )}
+                    <div className="w-full max-w-[200px]">
+                      <p className="mb-2 text-xs text-slate-600 dark:text-slate-400">{completedCount} of {total} completed</p>
+                      <Progress value={total ? completedCount / total * 100 : 0} className="h-1.5 bg-emerald-900/10" aria-label={`${completedCount} of ${total} equations completed`} />
+                    </div>
                   </div>
                 </div>
                 <div className="mt-4 grid gap-2 md:grid-cols-3">
@@ -243,6 +259,75 @@ export function HomePage(): ReactElement {
                 })}
               </div>
             </section>
+
+            <section className="mb-12 sm:mb-14" aria-labelledby="paths-heading">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 id="paths-heading" className="flex items-center gap-2 font-display text-[1.6rem] font-bold tracking-[-.035em] text-ink dark:text-slate-100 sm:text-[1.9rem]">
+                    <Route className="h-5 w-5 text-ocean dark:text-[#a9beff]" aria-hidden="true" />
+                    Guided learning paths
+                  </h2>
+                  <p className="mt-1.5 max-w-xl text-sm text-slate-600 dark:text-slate-400">
+                    Follow a curated sequence where each interactive equation builds on the last.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/dashboard")}
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-ocean hover:underline dark:text-[#a9beff]"
+                >
+                  View full progress <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {curatedPaths.map((path) => (
+                  <article
+                    key={path.slug}
+                    className="flex flex-col rounded-[18px] border border-[var(--studio-line)] bg-[var(--studio-panel)] p-5"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-medium">{path.level}</span>
+                      <span className="tabular-nums">{path.completedCount}/{path.totalCount} lessons</span>
+                    </div>
+                    <h3 className="mt-2 font-display text-lg font-bold tracking-[-.02em] text-ink dark:text-slate-100">
+                      {path.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                      {path.subtitle}
+                    </p>
+                    <p className="mt-3 truncate text-xs text-slate-500 dark:text-slate-400">
+                      {path.equations.slice(0, 3).map((eq) => eq.title).join(" → ")}
+                      {path.equations.length > 3 ? ` → +${path.equations.length - 3}` : ""}
+                    </p>
+                    <div className="mt-auto pt-4">
+                      <Progress
+                        value={path.percent}
+                        className="h-1.5"
+                        aria-label={`${path.title} progress: ${path.percent}%`}
+                      />
+                      {path.nextEquation && (
+                        <button
+                          type="button"
+                          onClick={() => openEquation(path.nextEquation!.id)}
+                          onMouseEnter={() => void prefetchEquationExperience(path.nextEquation!.id)}
+                          onFocus={() => void prefetchEquationExperience(path.nextEquation!.id)}
+                          aria-label={`${path.completedCount > 0 ? "Continue" : "Start"} ${path.title}`}
+                          className="mt-3 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-[var(--studio-line)] px-3.5 py-2 text-left text-sm font-medium text-ocean transition hover:border-ocean hover:bg-ocean/5 dark:text-[#a9beff] dark:hover:border-[#8faaff]"
+                        >
+                          <span className="truncate">
+                            {path.completedCount === 0 ? "Start: " : path.completedCount >= path.totalCount ? "Review: " : "Continue: "}
+                            {path.nextEquation.title}
+                          </span>
+                          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <DailyChallengeCard onOpenEquation={openEquation} />
           </>
         )}
 

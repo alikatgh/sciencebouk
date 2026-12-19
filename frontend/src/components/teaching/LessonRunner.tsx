@@ -1,10 +1,13 @@
 import type { ReactElement } from "react"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { Link, useInRouterContext } from "react-router-dom"
 import { ArrowRight, CheckCircle2, RotateCcw } from "lucide-react"
 import { Button } from "../ui/button"
 import { Progress } from "../ui/progress"
 import { ConceptCheck } from "../scenes/ConceptCheck"
 import { getConceptCheck } from "../../data/conceptChecks"
+import type { EquationRecommendation } from "../../data/learningPaths"
+import { prefetchEquationExperience } from "../../lib/prefetchEquationExperience"
 import { useSettings } from "../../settings/SettingsContext"
 import { LessonMarkdown } from "./LessonMarkdown"
 import type { LessonStep, Variable, GlossaryTerm } from "./types"
@@ -29,6 +32,7 @@ interface LessonRunnerProps {
   compact?: boolean
   phoneLayout?: boolean
   onExploreFreely?: () => void
+  nextRecommendation?: EquationRecommendation | null
 }
 
 function formatValue(value: number): string {
@@ -79,8 +83,9 @@ export function LessonRunner({
   equationId, steps, currentStepIndex, onAdvance, onReset, stepCompleted,
   stepStartValues, attemptKey, onRetryStep, checkPassed, onCheckAnswer, lessonFinished,
   variables = [], onHighlight, glossary = [], onTermHighlight,
-  compact = false, phoneLayout = false, onExploreFreely,
+  compact = false, phoneLayout = false, onExploreFreely, nextRecommendation,
 }: LessonRunnerProps): ReactElement {
+  const inRouter = useInRouterContext()
   const { settings: appSettings } = useSettings()
   const [showHint, setShowHint] = useState(false)
   const hintId = useId()
@@ -149,15 +154,48 @@ export function LessonRunner({
       </div>
 
       {lessonFinished ? (
-        <div className="py-2">
-          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-ocean" aria-hidden="true" />
-            Lesson complete!
-          </p>
-          <LessonMarkdown content={step.insight} className={`mt-2 ${textClass}`} {...markdownProps} />
-          <Button variant="outline" size="sm" aria-label="Restart lesson" onClick={onReset} className="mt-3 min-h-11 gap-1.5 px-3">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Replay
-          </Button>
+        <div className="space-y-3 py-2">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+            <p role="status" className="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              Lesson complete!
+            </p>
+            <LessonMarkdown content={step.insight} className={`mt-2 ${textClass}`} {...markdownProps} />
+          </div>
+
+          {nextRecommendation && (
+            inRouter ? (
+              <Link
+                to={`/equation/${nextRecommendation.id}`}
+                onMouseEnter={() => void prefetchEquationExperience(nextRecommendation.id)}
+                onFocus={() => void prefetchEquationExperience(nextRecommendation.id)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-ocean px-4 py-3 text-left text-white transition hover:bg-[#264bc0]"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-blue-100">{nextRecommendation.reason}</span>
+                  <span className="block truncate text-sm font-semibold">{nextRecommendation.title}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            ) : (
+              <a
+                href={`/equation/${nextRecommendation.id}`}
+                className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-ocean px-4 py-3 text-left text-white transition hover:bg-[#264bc0]"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[11px] font-medium text-blue-100">{nextRecommendation.reason}</span>
+                  <span className="block truncate text-sm font-semibold">{nextRecommendation.title}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            )
+          )}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" aria-label="Restart lesson" onClick={onReset} className="min-h-11 gap-1.5 px-3">
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Replay
+            </Button>
+          </div>
         </div>
       ) : (
         <>
